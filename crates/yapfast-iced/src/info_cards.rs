@@ -1,5 +1,5 @@
 //! Cards that open over the window at what was clicked: a role mentioned in
-//! a message (`RoleCard`, who Yapfast knows has it, a click on one opening
+//! a message (`RoleCard`, who Fast Discord knows has it, a click on one opening
 //! their card over it), and a mutual server a profile lists (`ServerCard`,
 //! what it is and Go to server), and an emoji in a message's text or a
 //! message's sticker (what it is and the server it is from, as
@@ -470,7 +470,7 @@ impl<'a> View<'a> {
         let note = match &role.members {
             None => Some("Loading..."),
             Some(members) if members.is_empty() => {
-                Some("Yapfast hasn't seen anyone with this role yet.")
+                Some("Fast Discord hasn't seen anyone with this role yet.")
             }
             Some(_) => None,
         };

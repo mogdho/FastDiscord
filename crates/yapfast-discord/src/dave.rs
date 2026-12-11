@@ -271,14 +271,17 @@ impl Dave {
                         })));
                     }
                     // Until the welcome arrives, proposals for the group
-                    // others are in don't match Yapfast's empty one.
+                    // others are in don't match Fast Discord's empty one.
                     Some(Err(error))
                         if self
                             .session
                             .as_ref()
                             .is_some_and(|session| session.status() != SessionStatus::ACTIVE) =>
                     {
-                        tracing::info!(?error, "DAVE proposals for a group Yapfast isn't in yet");
+                        tracing::info!(
+                            ?error,
+                            "DAVE proposals for a group Fast Discord isn't in yet"
+                        );
                     }
                     Some(Err(error)) => {
                         tracing::warn!(?error, "could not process MLS proposals");
@@ -289,7 +292,7 @@ impl Dave {
             }
             Event::DaveMlsAnnounceCommitTransition(event) => {
                 self.follow(message_group(&event.commit_message));
-                // Before Yapfast has a group, or has committed to its pending
+                // Before Fast Discord has a group, or has committed to its pending
                 // one, a commit is for a group a welcome will bring it
                 // into. libdave ignores it; refusing it would start over
                 // and lose the key package that welcome is sealed to.
@@ -301,7 +304,7 @@ impl Dave {
                 }) {
                     tracing::info!(
                         transition_id = event.transition_id,
-                        "a DAVE commit before Yapfast is in the group; waiting for its welcome"
+                        "a DAVE commit before Fast Discord is in the group; waiting for its welcome"
                     );
                     return vec![];
                 }
@@ -720,8 +723,8 @@ mod tests {
         assert_eq!(rtp::obu_elements(&opened), rtp::obu_elements(&frame));
     }
 
-    /// Someone already in a call commits Yapfast's addition, and the voice
-    /// server announces that commit before the welcome reaches Yapfast. Yapfast
+    /// Someone already in a call commits Fast Discord's addition, and the voice
+    /// server announces that commit before the welcome reaches Fast Discord. Fast Discord
     /// must wait for the welcome rather than refuse the commit and start
     /// over, then hear and be heard.
     #[test]
@@ -747,7 +750,7 @@ mod tests {
                 None,
             )
             .unwrap()
-            .expect("the friend commits Yapfast's addition");
+            .expect("the friend commits Fast Discord's addition");
 
         let out = dave.handle(Event::from(
             serenity_voice_model::payload::DaveMlsAnnounceCommitTransition {
@@ -758,7 +761,7 @@ mod tests {
         assert!(out.is_empty(), "no refusal, no new key package: {out:?}");
         let out = dave.handle(Event::from(serenity_voice_model::payload::DaveMlsWelcome {
             transition_id: 3,
-            welcome: commit.welcome.expect("a welcome for Yapfast"),
+            welcome: commit.welcome.expect("a welcome for Fast Discord"),
         }));
         assert!(
             matches!(out.as_slice(), [Out::Json(Event::DaveTransitionReady(ready))] if ready.transition_id == 3),

@@ -223,7 +223,7 @@ pub fn install() {
 }
 
 // ---------------------------------------------------------------------------
-// Drawing: libyuv from Yapfast's libwebrtc archive
+// Drawing: libyuv from Fast Discord's libwebrtc archive
 
 mod yuv {
     use std::ffi::c_int;

@@ -244,8 +244,8 @@ mod tests {
                 dropped: 2,
             }),
         };
-        let text = diagnostics("Yapfast 0.5.0 (abc1234)", &stats);
-        assert!(text.starts_with("Yapfast 0.5.0 (abc1234)\n"), "{text}");
+        let text = diagnostics("Fast Discord 0.5.0 (abc1234)", &stats);
+        assert!(text.starts_with("Fast Discord 0.5.0 (abc1234)\n"), "{text}");
         for line in [
             "Average ping: 60 ms",
             "Last ping: 80 ms",

@@ -27,7 +27,7 @@ fn preview() -> (App, tempfile::TempDir) {
 }
 
 /// The window on `folder`'s data: the preview, or else the sign-in screen
-/// of a Yapfast that has no account yet.
+/// of a Fast Discord that has no account yet.
 fn start(folder: &tempfile::TempDir, preview: bool) -> App {
     install_fonts();
     let runtime = Arc::new(BackgroundRuntime::new().expect("runtime"));

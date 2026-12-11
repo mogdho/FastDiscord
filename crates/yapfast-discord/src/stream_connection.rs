@@ -1,7 +1,7 @@
 //! A Go Live stream's media connection, to the server Discord assigned the
 //! stream: sending this account's stream, or receiving someone else's. It's
 //! a voice connection of its own (`voice_connection.rs`), identifying with
-//! the stream's RTC server and video. Yapfast sends H264 and receives VP8 or
+//! the stream's RTC server and video. Fast Discord sends H264 and receives VP8 or
 //! H264.
 
 use std::{
@@ -86,7 +86,7 @@ pub fn max_bitrate(height: u32) -> u32 {
 /// microphone, as Discord's client marks it.
 const SOUNDSHARE: u8 = 2;
 
-/// The codec every Yapfast sender can stream in, as every other Go Live
+/// The codec every Fast Discord sender can stream in, as every other Go Live
 /// sender known to work does. A GPU that encodes AV1 or H265 offers those
 /// first.
 pub const SEND_CODEC: Codec = Codec::H264;
@@ -110,7 +110,7 @@ pub struct Sound {
 }
 
 /// One Opus frame of a watched stream's sound as it came: its payload, its
-/// place in the sender's numbering, and when it reached Yapfast.
+/// place in the sender's numbering, and when it reached Fast Discord.
 #[derive(Debug)]
 pub struct ReceivedSound {
     pub opus: Vec<u8>,
@@ -527,7 +527,7 @@ async fn open(
         user,
         group,
     };
-    // Yapfast encodes in what it offers, and decodes what it was given.
+    // Fast Discord encodes in what it offers, and decodes what it was given.
     let codecs = match role {
         Role::Send => send_codecs(&lock(&shared.offers), &[]),
         Role::Receive => receive_codecs(&lock(&shared.offers)),
@@ -586,7 +586,7 @@ async fn send(
     let offered = lock(&shared.offers).clone();
     let chosen = connection.codec.unwrap_or(offered[0]);
     if !offered.contains(&chosen) {
-        bail!("Discord asked for {chosen:?} video, and Yapfast offered {offered:?}");
+        bail!("Discord asked for {chosen:?} video, and Fast Discord offered {offered:?}");
     }
     *lock(&shared.chosen) = Some(chosen);
     tracing::info!(codec = ?chosen, ?offered, "Discord chose the stream's codec");
@@ -718,7 +718,7 @@ async fn send(
                             *lock(&shared.chosen) = Some(codec);
                             shared.keyframe.store(true, Ordering::Relaxed);
                         } else {
-                            tracing::warn!(?codec, "Discord asked for a codec Yapfast didn't offer");
+                            tracing::warn!(?codec, "Discord asked for a codec Fast Discord didn't offer");
                         }
                     }
                     // Tell whoever connected about the video again, in case

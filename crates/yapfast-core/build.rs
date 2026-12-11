@@ -24,6 +24,9 @@ fn main() {
     ] {
         println!("cargo:rerun-if-changed=native/{file}");
     }
+    // Cargo may run this before webrtc-sys's build script, which downloads the
+    // archive too: whichever comes first does, and the other waits for it.
+    webrtc_sys_build::download_webrtc().expect("could not download libwebrtc");
     let include = webrtc_sys_build::webrtc_dir().join("include");
     let third_party = include.join("third_party");
     let mut picture = cc::Build::new();

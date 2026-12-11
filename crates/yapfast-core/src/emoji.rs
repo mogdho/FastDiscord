@@ -14,7 +14,7 @@ use crate::chat::{CustomEmoji, EmojiSet};
 pub mod card;
 pub mod names;
 
-/// Windows 11 and the Noto Color Emoji builds Yapfast is tested with draw Unicode
+/// Windows 11 and the Noto Color Emoji builds Fast Discord is tested with draw Unicode
 /// 15.0; newer emoji would show as empty boxes.
 pub const NEWEST: emojis::UnicodeVersion = emojis::UnicodeVersion::new(15, 0);
 
@@ -158,7 +158,7 @@ pub fn offered(emoji: &emojis::Emoji, drawn: impl Fn(&str) -> bool) -> bool {
 /// emoji's Discord name, such as `slight_smile`, `thumbsup_tone2`,
 /// `person_tone1_bald` or `flag_fr`, from Discord's own names where they differ
 /// from GitHub's shortcodes. `None` for a custom emoji not there, or a name
-/// Yapfast doesn't know. A number can be a Unicode emoji's name too: `100`.
+/// Fast Discord doesn't know. A number can be a Unicode emoji's name too: `100`.
 pub fn discord_key(name: &str, custom: &HashMap<&str, &CustomEmoji>) -> Option<(String, bool)> {
     if let Some(emoji) = custom.get(name) {
         return Some((custom_key(emoji), emoji.usable));

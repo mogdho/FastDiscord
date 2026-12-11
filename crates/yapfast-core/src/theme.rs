@@ -1,4 +1,4 @@
-//! The window's colours as data: a full set of them, the themes Yapfast
+//! The window's colours as data: a full set of them, the themes Fast Discord
 //! comes with, and the person's own as `layout.json` keeps them. The window
 //! paints with them in its own colour type; see docs/themes.md.
 
@@ -149,7 +149,7 @@ theme! {
     avatar,
 }
 
-/// Yapfast's own colours: layered graphite with a marigold accent.
+/// Fast Discord's own colours: layered graphite with a marigold accent.
 pub const YAP: Theme = Theme {
     dark: true,
     rail: rgb(0x111215),
@@ -192,7 +192,7 @@ pub const YAP: Theme = Theme {
 };
 
 /// Discord's own dark theme (Dark, `.theme-dark` with `.theme-darker` in its
-/// web client's CSS) on Yapfast's surfaces, with blurple for the accent.
+/// web client's CSS) on Fast Discord's surfaces, with blurple for the accent.
 const BONFIRE: Theme = Theme {
     dark: true,
     rail: rgb(0x121214),
@@ -529,7 +529,7 @@ const ROSE_PINE_DAWN: Theme = Theme {
     avatar: rgb(0x9893a5),
 };
 
-/// Yapfast's own: cherry blossom on rice paper, pink on a pale pink ground.
+/// Fast Discord's own: cherry blossom on rice paper, pink on a pale pink ground.
 const SAKURA: Theme = Theme {
     dark: false,
     rail: rgb(0xf6dbe5),
@@ -591,7 +591,7 @@ impl Theme {
     }
 }
 
-/// A theme Yapfast comes with: the id a layout stores and the name Appearance
+/// A theme Fast Discord comes with: the id a layout stores and the name Appearance
 /// shows.
 pub struct BuiltIn {
     pub id: &'static str,
@@ -599,7 +599,7 @@ pub struct BuiltIn {
     pub theme: Theme,
 }
 
-/// The themes Yapfast comes with, as Appearance lists them: the dark ones, then
+/// The themes Fast Discord comes with, as Appearance lists them: the dark ones, then
 /// the light ones. The palettes credited in docs/themes.md are MIT licensed.
 pub const BUILT_IN: [BuiltIn; 10] = [
     BuiltIn {
@@ -803,7 +803,7 @@ struct Stored {
 /// the base's colours with `dark` and each colour that is one laid over them.
 /// A part the file doesn't name follows the theme's own colour, not the
 /// base's, so a theme saved before the part existed looks as it did. Also
-/// counts the colours Yapfast knows whose text isn't a colour, which keep the
+/// counts the colours Fast Discord knows whose text isn't a colour, which keep the
 /// base's.
 fn assemble(
     base: &str,
@@ -894,7 +894,7 @@ impl<'de> serde::Deserialize<'de> for Custom {
 /// is turned away.
 const FILE_FORMAT: &str = "yapfast-theme";
 
-/// The version of the file, which grows only for a change an older Yapfast
+/// The version of the file, which grows only for a change an older Fast Discord
 /// would read wrongly; a colour added later needs none, as a missing one
 /// takes the base's.
 const FILE_VERSION: u32 = 1;
@@ -946,9 +946,9 @@ impl std::fmt::Display for ImportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::TooLarge => "That is too large to be a theme.",
-            Self::NotATheme => "That is not a Yapfast theme.",
-            Self::Newer => "That theme was made by a newer Yapfast. Update to use it.",
-            Self::Empty => "That theme names no colours Yapfast knows.",
+            Self::NotATheme => "That is not a Fast Discord theme.",
+            Self::Newer => "That theme was made by a newer Fast Discord. Update to use it.",
+            Self::Empty => "That theme names no colours Fast Discord knows.",
         })
     }
 }
@@ -971,7 +971,7 @@ pub fn export(name: &str, base: &str, theme: &Theme, parts: &Parts) -> String {
 
 /// Reads a theme file. A name or colour it doesn't know is left out, and a
 /// colour it lacks takes the base's, as in `layout.json`, so that a file
-/// from another version of Yapfast loads.
+/// from another version of Fast Discord loads.
 pub fn import(bytes: &[u8]) -> Result<Imported, ImportError> {
     if bytes.len() as u64 > FILE_LIMIT {
         return Err(ImportError::TooLarge);
@@ -1033,7 +1033,7 @@ pub fn file_name(name: &str) -> String {
     }
 }
 
-/// The number in a custom theme's id, if it's one Yapfast gives.
+/// The number in a custom theme's id, if it's one Fast Discord gives.
 fn custom_number(id: &str) -> Option<u32> {
     id.strip_prefix("custom:")?.parse().ok()
 }
@@ -1048,7 +1048,7 @@ pub fn new_id(custom: &[Custom]) -> String {
     format!("custom:{}", last + 1)
 }
 
-/// Gives a new id to each custom theme from `layout.json` whose id Yapfast
+/// Gives a new id to each custom theme from `layout.json` whose id Fast Discord
 /// wouldn't have given, or that another has, so that ids stay apart from
 /// the built-in ones and from each other.
 pub fn tidy(custom: &mut [Custom]) {

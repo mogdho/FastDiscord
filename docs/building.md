@@ -18,7 +18,7 @@ that work:
   [Windows beta guide](windows-beta.md).
 
 The repository's own `flake.nix` builds no shell, only the package that
-`nix profile add github:yapfast/yapfast#yapfast` installs: the Discord-only
+`nix profile add github:yapfast/fast-discord#yapfast` installs: the Discord-only
 release build, from `nix/package.nix`. It shares libwebrtc and the
 system libraries with the development shell through `nix/native.nix`, and pins
 the same nixpkgs in its own `flake.lock`. `nix build` puts it in `result`.
@@ -29,7 +29,7 @@ hash there; a `nix build` with the old one prints it.
 
 ## Dependencies
 
-Yapfast pins Rust 1.100 and iced 0.14.0. Cargo.lock pins the complete Rust
+Fast Discord pins Rust 1.100 and iced 0.14.0. Cargo.lock pins the complete Rust
 graph. iced's two renderers and its text shaper, cosmic-text, are patched in
 `vendor/`; see [dependency sources](#dependency-sources) and [the vendored
 toolkit](client/toolkit.md).
@@ -37,7 +37,7 @@ toolkit](client/toolkit.md).
 The Matrix SDK revision follows the pinned MatrixRTC revision. Keep those two
 sources together when upgrading.
 
-Every emoji Yapfast draws, in the picker, reactions, suggestions, names and
+Every emoji Fast Discord draws, in the picker, reactions, suggestions, names and
 message text, is drawn from Twemoji's pictures, the artwork Discord's client uses: `vendor/twemoji` is
 `assets/72x72` from https://github.com/discord/twemoji at the revision
 `vendor/twemoji/REVISION` names, under CC-BY 4.0, which asks for the attribution
@@ -92,7 +92,7 @@ the same features, so after an edit only the first of them compiles: Cargo
 compiles a crate once per set of features, and these three are the slowest.
 Two things keep them alike. The root's `discord` feature also turns on
 `yapfast-core/default`, which `--workspace` turns on as it selects the core.
-And the programs ui-session runs beside Yapfast, `testing/tray_host.rs` and
+And the programs ui-session runs beside Fast Discord, `testing/tray_host.rs` and
 `testing/record_host.rs`, are the package `testing/hosts`, not examples of
 the root: an example builds with the root's dev-dependencies, which turn on
 `yapfast-core/test-fixtures`. Tests do build with that feature, so `cargo
@@ -100,7 +100,7 @@ test` compiles those crates once more, apart from these.
 
 ### Dependency sources
 
-Yapfast patches these crates in `vendor/`, through `[patch.crates-io]` or a path
+Fast Discord patches these crates in `vendor/`, through `[patch.crates-io]` or a path
 dependency in Cargo.toml:
 
 - `matrix-rtc-livekit`: Element's matrix-rust-rtc at `5831af8`, with native
@@ -193,7 +193,7 @@ nm $LK_CUSTOM_WEBRTC/lib/libwebrtc.a | grep ' T avformat_open_input'
 
 On NixOS, a binary run outside `nix develop` opens NVENC only with
 `LD_LIBRARY_PATH=/run/opengl-driver/lib`, which the dev shell and the Nix
-package's wrapper add. Yapfast names the libva driver for each render node
+package's wrapper add. Fast Discord names the libva driver for each render node
 itself, but `vainfo` or FFmpeg's command line on a host that sets
 `LIBVA_DRIVER_NAME=nvidia` needs `env -u LIBVA_DRIVER_NAME` to reach AMD's
 or Intel's driver.
@@ -255,17 +255,17 @@ the system's devices when `YAPFAST_TEST_AUDIO` is set; set it only with
 
 ## Seeing the app
 
-`scripts/ui-session` runs Yapfast on a private Weston display, for screenshots and
+`scripts/ui-session` runs Fast Discord on a private Weston display, for screenshots and
 checks by hand, without touching the desktop or a real account:
 
 ```sh
 scripts/ui-session start      # the preview; --discord for the fake Discord
 scripts/ui-session do 'click 40 100' 'type hello' 'key enter' 'shot sent'
-scripts/ui-session relaunch   # rebuild and restart Yapfast on the same display
+scripts/ui-session relaunch   # rebuild and restart Fast Discord on the same display
 scripts/ui-session stop
 ```
 
-`start` builds the default build, the release's, into `target/fast/yapfast`
+`start` builds the default build, the release's, into `target/fast/fast-discord`
 and runs a copy of it: on the preview, or with `--discord` against the fake
 Discord. Screenshots go to `.local/ui-session/shots/`, and `scripts/ui-session
 --help` lists every option and command. `start --tray` adds a stand-in tray on
@@ -281,7 +281,7 @@ scripts/ui-session do 'record start tour' 'glide 400 600' 'click 170 264 glide' 
 
 `testing/record_host.rs` takes the frames through Weston's capture protocol
 and ffmpeg encodes them to `.local/ui-session/videos/tour.mp4`, which later
-starts keep. `--zoom` opens Yapfast at that zoom level, `--cursor` shows the
+starts keep. `--zoom` opens Fast Discord at that zoom level, `--cursor` shows the
 pointer, `glide` and `click … glide` move it as a hand would, `scroll
 PIXELS SECONDS` scrolls smoothly as a touchpad whose fingers stay down,
 `fling PIXELS SECONDS` as one at a steady speed whose fingers then lift,
@@ -294,7 +294,7 @@ another refresh rate, and `steps` records every repaint's row sums instead
 of a video:
 
 ```sh
-scripts/ui-session start --discord --size 1920x1080 --refresh 180 --bin target/fast/yapfast
+scripts/ui-session start --discord --size 1920x1080 --refresh 180 --bin target/fast/fast-discord
 scripts/ui-session do 'move 900 500' 'steps start notch 400 1300' 'wheel -1' 'sleep 1' 'steps stop'
 testing/frame_steps.py .local/ui-session/videos/notch.rows --from 60 --to 1000
 ```
@@ -367,7 +367,7 @@ Media paths are relative to the environment file. Videos need `ffprobe` and
 and the result is cached in the system's temporary directory. Without
 `--env`, the fake serves its built-in content unchanged, and the tests rely
 on it.
-`YAPFAST_DISCORD_TEST_UNLINKED=1` starts Yapfast unlinked, to link against the fake.
+`YAPFAST_DISCORD_TEST_UNLINKED=1` starts Fast Discord unlinked, to link against the fake.
 [Network memory](measurements/README.md) compares the three builds.
 
 With [direnv](https://direnv.net/), the repository's `.envrc` loads the Nix
@@ -410,9 +410,13 @@ folders into the binary; the [AppImage](packaging.md#linux-appimage) avoids both
 building in the Nix sandbox.
 
 On Windows, use native Cargo for development, builds and tests; Nix is not
-required. Published packages are still made by the Linux MSVC cross-build.
-A native development build names this machine's folders and must not be
-shipped. Install these prerequisites before running Cargo:
+required. A native development build names this machine's folders and must not
+be shipped. `scripts/build-windows-installer.ps1` makes the installer and the
+portable ZIP natively, into `target/dist/discord`: it builds the release
+profile with `scripts/release-env`'s path mappings, then runs
+`scripts/package-windows.py`, which keeps a portable Inno Setup in `.local`. It
+also needs Python 3.11 or newer. Install these prerequisites before running
+Cargo:
 
 - Rust through rustup; `rust-toolchain.toml` pins Rust 1.100. Use the
   `x86_64-pc-windows-msvc` toolchain.
@@ -458,9 +462,9 @@ on the tester's actual GPU.
 
 ## Logs
 
-Yapfast logs only its own operational events at info level and above. Dependency
+Fast Discord logs only its own operational events at info level and above. Dependency
 logs are disabled on purpose, because they can expose authentication data or
-message content. Yapfast ignores `RUST_LOG`; `YAPFAST_LOG=debug` turns on Yapfast's own
+message content. Fast Discord ignores `RUST_LOG`; `YAPFAST_LOG=debug` turns on Fast Discord's own
 debug logs (`crates/yapfast-core/src/logging.rs`).
 Typed text never enters the log. Future errors must use fixed event
 names and safe classifications rather than raw protocol responses or SDK Debug
@@ -469,10 +473,10 @@ output.
 ## Initial resource measurement
 
 After a `measure` build with the release's features (see
-[Networks](#networks)), open `target/measure/yapfast` inside the Nix shell;
+[Networks](#networks)), open `target/measure/fast-discord` inside the Nix shell;
 measure `release` only for the shipped build's absolute numbers. Leave it
 inactive for at least 15 seconds, then sample its PID on Linux.
-`scripts/ui-session` writes the PID of the Yapfast it runs to
+`scripts/ui-session` writes the PID of the Fast Discord it runs to
 `.local/ui-session/yapfast.pid`.
 
 ```sh
@@ -491,7 +495,7 @@ Synapse and the authorization service communicate over an internal TLS listener
 using a throwaway self-signed certificate. LiveKit and authorization share a
 network namespace, and use the same signaling port inside and outside Docker.
 Authorization uses the standalone `/get_token` mode from lk-jwt-service 0.7.0.
-Yapfast's native experiment sets the local authorization fallback explicitly,
+Fast Discord's native experiment sets the local authorization fallback explicitly,
 because this stack does not advertise a production RTC discovery endpoint.
 See [sessions](sessions.md) for credential storage and headless sign-in.
 

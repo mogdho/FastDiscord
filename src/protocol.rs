@@ -1,6 +1,6 @@
-//! Opening Discord's own protocol links in Yapfast: a current-user
+//! Opening Discord's own protocol links in Fast Discord: a current-user
 //! protocol registration on Windows, and the person's default
-//! applications on Linux. Yapfast's own `yapfast:` scheme is registered by
+//! applications on Linux. Fast Discord's own `yapfast:` scheme is registered by
 //! its installer or desktop entry; this claims `discord:` only when
 //! Settings says to, and gives the previous handler back when turned off.
 
@@ -9,17 +9,17 @@ use std::path::Path;
 /// Whether this platform can claim Discord's protocol links.
 pub const SUPPORTED: bool = cfg!(any(windows, target_os = "linux"));
 
-/// Whether Discord protocol links open in this Yapfast.
+/// Whether Discord protocol links open in this Fast Discord.
 pub fn discord_enabled(root: &Path) -> bool {
     platform::enabled(root)
 }
 
-/// Claims Discord protocol links for this Yapfast, or gives them back.
+/// Claims Discord protocol links for this Fast Discord, or gives them back.
 pub fn set_discord_enabled(root: &Path, enabled: bool) -> std::io::Result<()> {
     platform::set(root, enabled)
 }
 
-/// Points a claimed registration at this Yapfast after its folder moved
+/// Points a claimed registration at this Fast Discord after its folder moved
 /// or an update replaced it. A handler someone else chose since is left.
 pub fn refresh(root: &Path) {
     if let Err(error) = platform::refresh(root) {
@@ -27,7 +27,7 @@ pub fn refresh(root: &Path) {
     }
 }
 
-/// This Yapfast as a command: itself, its data folder when it isn't the
+/// This Fast Discord as a command: itself, its data folder when it isn't the
 /// usual one, then the link the desktop hands it.
 #[cfg(windows)]
 fn command(root: &Path) -> std::io::Result<Vec<String>> {
@@ -49,7 +49,7 @@ use linux as platform;
 use none as platform;
 #[cfg(windows)]
 use windows as platform;
-// src/notify.rs registers Yapfast's toasts with it.
+// src/notify.rs registers Fast Discord's toasts with it.
 #[cfg(windows)]
 pub(crate) use windows::set_string;
 
@@ -167,15 +167,15 @@ mod windows {
         Ok(())
     }
 
-    /// Registers Yapfast's own scheme for this copy, as the installer
+    /// Registers Fast Discord's own scheme for this copy, as the installer
     /// does, so a portable copy can be handed `yapfast:` links too.
     fn register_yapfast(root: &Path, ours: &str) -> io::Result<()> {
-        set_string(YAPFAST_PROTOCOL, None, "URL:Yapfast Protocol")?;
+        set_string(YAPFAST_PROTOCOL, None, "URL:Fast Discord Protocol")?;
         set_string(YAPFAST_PROTOCOL, Some("URL Protocol"), "")?;
         let program = super::command(root)?
             .into_iter()
             .next()
-            .ok_or_else(|| io::Error::other("Yapfast's own path is unavailable"))?;
+            .ok_or_else(|| io::Error::other("Fast Discord's own path is unavailable"))?;
         set_string(
             YAPFAST_ICON,
             None,
@@ -187,7 +187,7 @@ mod windows {
     /// The registered command line, with the link last, after
     /// `--open-link`. Windows puts the link in as it comes, quotes
     /// included, so whatever it splits into follows the marker, where
-    /// Yapfast reads no option. The program comes first, quoted as Windows
+    /// Fast Discord reads no option. The program comes first, quoted as Windows
     /// names one.
     fn command_line(command: &[String]) -> String {
         let mut line: Vec<String> = command
@@ -202,11 +202,14 @@ mod windows {
         line.join(" ")
     }
 
-    /// Whether a registered command runs a Yapfast, wherever it lives,
+    /// Whether a registered command runs a Fast Discord, wherever it lives,
     /// with or without `--open-link`, as earlier builds registered it.
     fn is_ours(command: &str) -> bool {
         let command = command.to_ascii_lowercase();
-        command.contains("yapfast.exe") && command.contains("%1")
+        ["fast-discord.exe", "fast discord.exe", "yapfast.exe"]
+            .iter()
+            .any(|program| command.contains(program))
+            && command.contains("%1")
     }
 
     pub(crate) fn set_string(key: &str, name: Option<&str>, value: &str) -> io::Result<()> {
@@ -331,6 +334,8 @@ mod windows {
         fn recognises_its_own_registered_command() {
             assert!(is_ours(r#""C:\Apps\Yapfast\yapfast.exe" --open-link "%1""#));
             assert!(is_ours(r#""C:\Apps\Yapfast\yapfast.exe" "%1""#));
+            assert!(is_ours(r#""C:\Apps\fast-discord.exe" --open-link "%1""#));
+            assert!(is_ours(r#""C:\Apps\Fast Discord.exe" --open-link "%1""#));
             assert!(!is_ours(r#""C:\Apps\Discord\Discord.exe" "%1""#));
             assert_eq!(
                 command_line(&[r"C:\Apps\Yapfast\yapfast.exe".into()]),
@@ -356,9 +361,9 @@ mod windows {
 #[cfg(target_os = "linux")]
 mod linux {
     //! The person's own `mimeapps.list` is the setting: it's on while its
-    //! default applications name Yapfast first for `discord:`. Yapfast's
+    //! default applications name Fast Discord first for `discord:`. Fast Discord's
     //! desktop entry declares only `yapfast:`, so without a Discord app
-    //! installed the desktop doesn't fall back to Yapfast for Discord's
+    //! installed the desktop doesn't fall back to Fast Discord for Discord's
     //! links; gio and xdg-open follow a default all the same.
 
     use std::{
@@ -368,12 +373,12 @@ mod linux {
 
     use crate::desktop_entry;
 
-    /// What the switch claims: Discord's links, and Yapfast's own, which
+    /// What the switch claims: Discord's links, and Fast Discord's own, which
     /// another app may have been chosen for.
     const SCHEMES: [&str; 2] = ["x-scheme-handler/discord", "x-scheme-handler/yapfast"];
     const DEFAULTS: &str = "[Default Applications]";
     /// In the data folder: each scheme's line in `mimeapps.list` before
-    /// Yapfast claimed it, as it was, or nothing when there was none.
+    /// Fast Discord claimed it, as it was, or nothing when there was none.
     const PREVIOUS: &str = "discord-protocol-previous";
 
     fn desktop() -> String {
@@ -389,7 +394,9 @@ mod linux {
         if enabled {
             desktop_entry::install();
             if !desktop_exists() {
-                return Err(io::Error::other("Yapfast's desktop entry isn't installed"));
+                return Err(io::Error::other(
+                    "Fast Discord's desktop entry isn't installed",
+                ));
             }
         }
         apply(&list, &root.join(PREVIOUS), enabled)
@@ -397,7 +404,7 @@ mod linux {
 
     pub fn refresh(_: &Path) -> io::Result<()> {
         // A package or the AppImage entry itself names the current
-        // Yapfast; the default names only that entry.
+        // Fast Discord; the default names only that entry.
         Ok(())
     }
 
@@ -407,7 +414,7 @@ mod linux {
     }
 
     /// Claims the schemes in `list`, keeping their lines in `previous`, or
-    /// puts those lines back where Yapfast still has them.
+    /// puts those lines back where Fast Discord still has them.
     fn apply(list: &Path, previous: &Path, enabled: bool) -> io::Result<()> {
         let current = match std::fs::read_to_string(list) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
@@ -415,7 +422,7 @@ mod linux {
         };
         let mut text = current.clone();
         if enabled {
-            // Kept from the first claim on: a line naming Yapfast is no
+            // Kept from the first claim on: a line naming Fast Discord is no
             // one else's to give back.
             if !previous.exists() {
                 let lines = SCHEMES.map(|scheme| {
@@ -452,7 +459,7 @@ mod linux {
         Ok(())
     }
 
-    /// Whether a default line names Yapfast first.
+    /// Whether a default line names Fast Discord first.
     fn names_yapfast(line: &str) -> bool {
         line.split_once('=')
             .and_then(|(_, value)| value.split(';').next())

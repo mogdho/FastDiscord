@@ -1,4 +1,4 @@
-//! A Discord text channel in Yapfast's conversation view. Yapfast keeps the open
+//! A Discord text channel in Fast Discord's conversation view. Fast Discord keeps the open
 //! channel's loaded messages in memory, and those of channels open lately,
 //! so going back to one shows it at once; history loads from Discord and
 //! live changes arrive through the gateway. See docs/discord/README.md.
@@ -198,7 +198,7 @@ pub(crate) struct Chat {
 }
 
 impl Drop for Chat {
-    /// What changed since the last save goes to disk before Yapfast closes.
+    /// What changed since the last save goes to disk before Fast Discord closes.
     fn drop(&mut self) {
         for channel in self
             .channels
@@ -478,7 +478,7 @@ impl Chat {
             Err(error) => {
                 tracing::warn!(error = format!("{error:#}"), "could not play a video");
                 video.loading = false;
-                video.error = Some("Yapfast couldn't play this video.".into());
+                video.error = Some("Fast Discord couldn't play this video.".into());
                 let _ = events.send(Event::Video(Some(video)));
             }
         }

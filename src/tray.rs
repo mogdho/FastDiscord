@@ -1,13 +1,13 @@
-//! Yapfast's icon in the system tray, which keeps Yapfast running with its window
-//! closed: a StatusNotifierItem on Linux, on the session bus Yapfast is given,
+//! Fast Discord's icon in the system tray, which keeps Fast Discord running with its window
+//! closed: a StatusNotifierItem on Linux, on the session bus Fast Discord is given,
 //! and a notification-area icon on Windows. Clicking it opens the window; its
-//! menu opens Yapfast, leaves a call, checks for updates, restarts and quits.
+//! menu opens Fast Discord, leaves a call, checks for updates, restarts and quits.
 
 use std::cell::Cell;
 
 use crate::icon::Artwork;
 
-/// The xdg-activation token of the tray click or Open Yapfast that is
+/// The xdg-activation token of the tray click or Open Fast Discord that is
 /// opening the window, which lets a Wayland window come to the front.
 #[cfg(target_os = "linux")]
 static TOKEN: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
@@ -60,7 +60,7 @@ pub struct Tray {
 }
 
 impl Tray {
-    /// Puts Yapfast's icon in the tray. `chosen` is handed what the person
+    /// Puts Fast Discord's icon in the tray. `chosen` is handed what the person
     /// picked. `None` where there's no tray to use. On Windows it starts on
     /// the window's thread, whose message loop runs the icon's window.
     pub fn start(chosen: Chosen, artwork: &Artwork) -> Option<Self> {
@@ -89,15 +89,19 @@ impl Tray {
     }
 }
 
-/// Yapfast's logo with the Windows taskbar count cut into its corner.
+/// Fast Discord's logo with the Windows taskbar count cut into its corner.
 #[cfg(windows)]
 pub(crate) fn taskbar_badge(size: u32, count: u8) -> Option<crate::icon::Rgba> {
-    let svg = include_str!("../crates/yapfast-iced-kit/icons/logo.svg").replacen(
-        r##"fill="#fff" mask"##,
-        r##"fill="#ffbf47" mask"##,
-        1,
-    );
-    // Stroked digits stay readable at small sizes and need no font.
+    let svg = include_str!("../packaging/icon.svg");
+    if size <= 16 {
+        let svg = svg.replace(
+            "</svg>",
+            r##"<circle cx="424" cy="88" r="82" fill="#202126"/><circle cx="424" cy="88" r="66" fill="#d12c43"/></svg>"##,
+        );
+        return crate::icon::rasterize(svg.as_bytes(), size);
+    }
+
+    // Stroked digits stay readable at taskbar sizes and need no font.
     const DIGITS: [&str; 9] = [
         "M2 4L7 0V16M3 16H11",
         "M1 4Q1 0 6 0Q11 0 11 5Q11 8 1 16H11",
@@ -109,18 +113,37 @@ pub(crate) fn taskbar_badge(size: u32, count: u8) -> Option<crate::icon::Rgba> {
         "M6 8C-1 8 -1 0 6 0S13 8 6 8C-1 8 -1 16 6 16S13 8 6 8Z",
         "M2 15Q11 19 11 6Q11 0 6 0Q1 0 1 5Q1 10 6 10Q9 10 11 7",
     ];
-    let digit = DIGITS[usize::from(count.min(9) - 1)];
-    let (left, x, plus) = if count > 9 {
-        (47, 52.0, "M16 8H27M21.5 2.5V13.5")
+    const PLUS: &str = "M1 8H10M5.5 3.5V12.5";
+    let mut glyphs = Vec::with_capacity(3);
+    if count > 9 {
+        glyphs.extend([DIGITS[8], DIGITS[8], PLUS]);
     } else {
-        (57, 66.5, "")
-    };
+        let digit = count.clamp(1, 9) as usize - 1;
+        glyphs.push(DIGITS[digit]);
+    }
+
+    let left = if count > 9 { 212.0 } else { 322.0 };
+    let top = 24.0;
+    let width = 512.0 - left;
+    let height = 190.0;
+    let glyph_scale = 5.3;
+    let slot = 14.0 * glyph_scale;
+    let start_x = left + (width - slot * glyphs.len() as f64) / 2.0;
+    let start_y = top + (height - 16.0 * glyph_scale) / 2.0;
+    let paths = glyphs
+        .iter()
+        .enumerate()
+        .map(|(index, glyph)| {
+            format!(
+                r##"<path transform="translate({} {start_y}) scale({glyph_scale})" d="{glyph}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>"##,
+                start_x + index as f64 * slot
+            )
+        })
+        .collect::<String>();
     let badge = format!(
-        r#"<rect x="{left}" y="12" width="{}" height="31" rx="15.5""#,
-        90 - left
+        r##"<rect x="{left}" y="{top}" width="{width}" height="{height}" rx="95" fill="#d12c43" stroke="#202126" stroke-width="8"/>{paths}"##
     );
-    let svg = svg.replacen("</mask>", &format!(r##"{badge} stroke="#000" stroke-width="6"/></mask>"##), 1)
-        .replacen("</svg>", &format!(r##"{badge} fill="#d12c43"/><path transform="translate({x} 18) scale(1.18)" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"##), 1);
+    let svg = svg.replace("</svg>", &format!("{badge}</svg>"));
     crate::icon::rasterize(svg.as_bytes(), size)
 }
 
@@ -217,7 +240,7 @@ mod linux {
         let chosen = item.chosen.clone();
         // Until registering says otherwise; it reports a missing watcher.
         online.store(true, Ordering::Relaxed);
-        // A tray that starts after Yapfast, or comes back, still gets the icon.
+        // A tray that starts after Fast Discord, or comes back, still gets the icon.
         let handle = match item.assume_sni_available(true).spawn() {
             Ok(handle) => handle,
             Err(error) => {
@@ -266,7 +289,7 @@ mod linux {
         }
 
         fn title(&self) -> String {
-            "Yapfast".into()
+            "Fast Discord".into()
         }
 
         fn category(&self) -> ksni::Category {
@@ -279,7 +302,7 @@ mod linux {
 
         fn tool_tip(&self) -> ksni::ToolTip {
             ksni::ToolTip {
-                title: "Yapfast".into(),
+                title: "Fast Discord".into(),
                 description: if self.shown.unread {
                     "Unread messages".into()
                 } else {
@@ -302,13 +325,13 @@ mod linux {
                 }
                 .into()
             };
-            let mut menu = vec![item("Open Yapfast", Choice::Open)];
+            let mut menu = vec![item("Open Fast Discord", Choice::Open)];
             if self.shown.call {
                 menu.push(item("Disconnect", Choice::Disconnect));
             }
             menu.push(MenuItem::Separator);
             menu.push(item("Check for updates", Choice::CheckForUpdates));
-            menu.push(item("Restart Yapfast", Choice::Restart));
+            menu.push(item("Restart Fast Discord", Choice::Restart));
             menu.push(MenuItem::Separator);
             menu.push(item("Quit", Choice::Quit));
             menu
@@ -412,7 +435,7 @@ mod windows {
                 let window = CreateWindowExW(
                     0,
                     w!("YapfastTray"),
-                    w!("Open Yapfast"),
+                    w!("Open Fast Discord"),
                     WS_OVERLAPPED,
                     0,
                     0,
@@ -437,7 +460,7 @@ mod windows {
                     hIcon: icons[0].0,
                     ..std::mem::zeroed()
                 };
-                for (place, unit) in data.szTip.iter_mut().zip("Yapfast".encode_utf16()) {
+                for (place, unit) in data.szTip.iter_mut().zip("Fast Discord".encode_utf16()) {
                     *place = unit;
                 }
                 let added = notify(NIM_ADD, &data);
@@ -572,13 +595,13 @@ mod windows {
                     ..std::mem::zeroed()
                 },
             );
-            AppendMenuW(menu, MF_STRING, OPEN, w!("Open Yapfast"));
+            AppendMenuW(menu, MF_STRING, OPEN, w!("Open Fast Discord"));
             if call {
                 AppendMenuW(menu, MF_STRING, DISCONNECT, w!("Disconnect"));
             }
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
             AppendMenuW(menu, MF_STRING, CHECK_FOR_UPDATES, w!("Check for updates"));
-            AppendMenuW(menu, MF_STRING, RESTART, w!("Restart Yapfast"));
+            AppendMenuW(menu, MF_STRING, RESTART, w!("Restart Fast Discord"));
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
             AppendMenuW(menu, MF_STRING, QUIT, w!("Quit"));
             SetMenuDefaultItem(menu, OPEN as u32, 0);
@@ -634,11 +657,11 @@ mod none {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn the_logo_is_marigold_and_unread_adds_a_red_dot() {
+    fn the_logo_is_blurple_and_unread_adds_a_red_dot() {
         let plain = super::Artwork::Default.tray(32, false).unwrap();
         let unread = super::Artwork::Default.tray(32, true).unwrap();
         assert_eq!((plain.width, plain.height), (32, 32));
-        let marigold = |pixel: &[u8]| pixel == [0xff, 0xbf, 0x47, 255];
+        let blurple = |pixel: &[u8]| pixel == [0x58, 0x65, 0xf2, 255];
         let red = |pixel: &[u8]| pixel == [0xf0, 0x54, 0x5e, 255];
         assert!(
             plain
@@ -646,7 +669,7 @@ mod tests {
                 .as_chunks::<4>()
                 .0
                 .iter()
-                .any(|pixel| marigold(pixel))
+                .any(|pixel| blurple(pixel))
         );
         assert!(
             !plain
@@ -662,10 +685,10 @@ mod tests {
                 .as_chunks::<4>()
                 .0
                 .iter()
-                .any(|pixel| marigold(pixel))
+                .any(|pixel| blurple(pixel))
         );
         // The dot is in the bottom-right corner.
-        let corner = (24 * 32 + 24) * 4;
+        let corner = (27 * 32 + 27) * 4;
         assert!(red(&unread.pixels[corner..corner + 4]));
     }
 }

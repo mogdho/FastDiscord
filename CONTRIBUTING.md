@@ -97,18 +97,18 @@ new screen or dialog follows
 behaviour is written down in its doc under [docs/client](docs/client/README.md).
 
 To see a Discord change, run your build against the fake, with the fake in one
-terminal and Yapfast in another:
+terminal and Fast Discord in another:
 
 ```sh
 bun testing/fake_discord.ts --port 18400
 YAPFAST_DISCORD_TEST_SERVER=http://127.0.0.1:18400 cargo run --locked --profile fast -- --data-dir .local/fake-discord
 ```
 
-`YAPFAST_DISCORD_TEST_SERVER` makes Yapfast use a test token kept in memory and
+`YAPFAST_DISCORD_TEST_SERVER` makes Fast Discord use a test token kept in memory and
 leave the system's credential store alone. Keep it on every run: without it,
-Yapfast signs in to any Discord account linked on your machine. `--data-dir`
+Fast Discord signs in to any Discord account linked on your machine. `--data-dir`
 keeps the run's settings and cache apart from your own, and lets it run beside a
-Yapfast you already have open. Add `YAPFAST_DISCORD_TEST_UNLINKED=1` to go through
+Fast Discord you already have open. Add `YAPFAST_DISCORD_TEST_UNLINKED=1` to go through
 linking an account against the fake. The comment at the top of
 `testing/fake_discord.ts` lists its options, such as `--servers 3` and `--dms 50`.
 
@@ -174,10 +174,10 @@ menu`. The body says what it does and why.
   or another contributor.
 
 Your contribution is licensed under the [GPL, version 3 or later](LICENSE), as
-the rest of Yapfast is.
+the rest of Fast Discord is.
 
 ## Reporting a bug
 
-Give the Yapfast version, your system and the steps that show the bug, and add a
+Give the Fast Discord version, your system and the steps that show the bug, and add a
 screenshot or video if it's visual. For voice and streaming problems, include
 your graphics card and the settings you used.

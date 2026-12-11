@@ -6,6 +6,10 @@ rust-version = "1.100"
 publish = false
 license = "GPL-3.0-or-later"
 
+[[bin]]
+name = "fast-discord"
+path = "src/main.rs"
+
 [workspace]
 members = ["crates/yapfast-core", "crates/yapfast-discord", "crates/yapfast-iced", "crates/yapfast-iced-kit", "testing/hosts"]
 default-members = ["."]
@@ -99,7 +103,7 @@ wl-clipboard-rs = { version = "0.9.4", optional = true }
 # device on winit's own connection; see src/drop.rs. Already in the tree through winit.
 wayland-client = { version = "0.31.15", optional = true }
 wayland-backend = { version = "0.3.17", features = ["client_system"], optional = true }
-# Bringing the window forward when Yapfast starts again, with the token the
+# Bringing the window forward when Fast Discord starts again, with the token the
 # desktop gave that start or the tray click's; see src/instance.rs. Already in
 # the tree through winit.
 wayland-protocols = { version = "0.32.13", features = ["client", "staging"], optional = true }
@@ -156,7 +160,7 @@ webrtc-sys = { path = "vendor/webrtc-sys" }
 davey = { path = "vendor/davey" }
 tungstenite = { path = "vendor/tungstenite" }
 const_panic = { git = "https://github.com/jplatte/const_panic", rev = "e0b317a9a7bde2d48a7d15b6a60d70e4a41d3b5f" }
-# iced 0.14's renderers with Yapfast's patches; see docs/building.md.
+# iced 0.14's renderers with Fast Discord's patches; see docs/building.md.
 iced_tiny_skia = { path = "vendor/iced_tiny_skia" }
 iced_wgpu = { path = "vendor/iced_wgpu" }
 # cosmic-text with a hook for characters no loaded font has; see

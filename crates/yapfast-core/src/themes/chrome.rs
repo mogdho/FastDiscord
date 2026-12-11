@@ -106,7 +106,7 @@ impl Label {
         }
     }
 
-    /// It stands where Yapfast shows people's words or a place's name, so it
+    /// It stands where Fast Discord shows people's words or a place's name, so it
     /// has to use one of its placeholders.
     pub fn stands_for_data(self) -> bool {
         matches!(
@@ -454,7 +454,7 @@ closed! {
     SystemKind {
         /// Someone joined.
         Join => "join",
-        /// Someone left (for a later Yapfast: none are shown yet).
+        /// Someone left (for a later Fast Discord: none are shown yet).
         Leave => "leave",
         /// Any other: a pin, a thread, a call, a poll's result.
         Notice => "notice",
@@ -834,13 +834,15 @@ pub(super) fn read_chrome(
                 for (key, value) in object(value, &here)? {
                     let at = format!("{here}.{key}");
                     let Some(label) = Label::named(key) else {
-                        notes.push(format!("\"{at}\" isn't a label Yapfast shows; ignored"));
+                        notes.push(format!(
+                            "\"{at}\" isn't a label Fast Discord shows; ignored"
+                        ));
                         continue;
                     };
                     let text = plain(value, &at, MAX_LABEL)?;
                     placeholders(&text, &at, label.placeholders())?;
                     // A label that stands for people's words or a place's
-                    // name has to show them, so it can't pass for Yapfast's.
+                    // name has to show them, so it can't pass for Fast Discord's.
                     if label.stands_for_data()
                         && !label
                             .placeholders()
@@ -1000,7 +1002,7 @@ pub(super) fn read_chrome(
                                         chrome.tree.insert(list);
                                     }
                                     None => notes.push(format!(
-                                        "\"{at}[{index}]\" isn't a list Yapfast draws as a tree; ignored"
+                                        "\"{at}[{index}]\" isn't a list Fast Discord draws as a tree; ignored"
                                     )),
                                 }
                             }

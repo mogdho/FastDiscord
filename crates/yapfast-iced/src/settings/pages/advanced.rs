@@ -26,7 +26,7 @@ impl<'a> Page<'a> {
             let minimized = start == Autostart::Tray;
             parts.push(
                 switch(
-                    "Automatically open Yapfast when your computer starts up",
+                    "Automatically open Fast Discord when your computer starts up",
                     open,
                     Some(pref(Pref::OpenOnStartup(!open))),
                 )
@@ -34,17 +34,17 @@ impl<'a> Page<'a> {
             );
             parts.push(
                 switch(
-                    "Start Yapfast minimized",
+                    "Start Fast Discord minimized",
                     minimized,
                     open.then(|| pref(Pref::StartMinimized(!minimized))),
                 )
-                .description("Start Yapfast in the background, out of your way.")
+                .description("Start Fast Discord in the background, out of your way.")
                 .view(self.cx.look),
             );
         }
         if let Some(links) = platform.discord_links {
             parts.push(self.flip(
-                "Open Discord links in Yapfast",
+                "Open Discord links in Fast Discord",
                 "discord:// links from other apps and shortcuts open here instead of Discord. Turning it off gives them back to the app that had them.",
                 links,
                 Pref::DiscordLinks,
@@ -55,22 +55,22 @@ impl<'a> Page<'a> {
             self.flip(
                 "Close to tray",
                 if tray {
-                    "Closing the window keeps Yapfast running in the system tray, with any call. Quit from the tray icon's menu."
+                    "Closing the window keeps Fast Discord running in the system tray, with any call. Quit from the tray icon's menu."
                 } else {
-                    "No system tray is running, so closing the window quits Yapfast."
+                    "No system tray is running, so closing the window quits Fast Discord."
                 },
                 prefs.close_to_tray.unwrap_or(true),
                 Pref::CloseToTray,
             ),
             self.flip(
                 "Allow multiple windows",
-                "Starting Yapfast while it runs opens another Yapfast, with its own window and tray icon. Off, it brings the open window forward.",
+                "Starting Fast Discord while it runs opens another Fast Discord, with its own window and tray icon. Off, it brings the open window forward.",
                 prefs.multiple_windows,
                 Pref::MultipleWindows,
             ),
             self.flip(
                 "Render with the GPU",
-                "Hardware acceleration. Off, Yapfast draws on the processor, which uses about half the memory.",
+                "Hardware acceleration. Off, Fast Discord draws on the processor, which uses about half the memory.",
                 prefs.gpu_rendering,
                 Pref::GpuRendering,
             ),
@@ -79,7 +79,7 @@ impl<'a> Page<'a> {
         parts.extend([
             self.flip(
                 "Encode streams with the GPU",
-                "Screen sharing uses the graphics card's video encoder, which takes almost no processor time and looks better at low bitrates. Off, or without one, Yapfast encodes on the processor.",
+                "Screen sharing uses the graphics card's video encoder, which takes almost no processor time and looks better at low bitrates. Off, or without one, Fast Discord encodes on the processor.",
                 self.cx.layout.voice.gpu_encoding.unwrap_or(true),
                 Pref::GpuEncoding,
             ),
@@ -98,7 +98,7 @@ impl<'a> Page<'a> {
     }
 
     /// While the GPU setting differs from what draws now: when it takes
-    /// effect, and Restart Yapfast. The renderer is chosen once as Yapfast
+    /// effect, and Restart Fast Discord. The renderer is chosen once as Fast Discord
     /// starts (`graphics::plan`).
     fn restart_row(self) -> Option<Element<'a, Message>> {
         let gpu = self.cx.layout.prefs.gpu_rendering;
@@ -107,14 +107,14 @@ impl<'a> Page<'a> {
         }
         let theme = self.cx.look.theme;
         let words = if gpu {
-            "Yapfast switches to the GPU when it restarts. Restarting leaves any call."
+            "Fast Discord switches to the GPU when it restarts. Restarting leaves any call."
         } else {
-            "Yapfast switches to the processor when it restarts. Restarting leaves any call."
+            "Fast Discord switches to the processor when it restarts. Restarting leaves any call."
         };
         let ink = crate::theme::rgb(theme.text);
         let restart = action(
             theme,
-            "Restart Yapfast",
+            "Restart Fast Discord",
             Kind::Plain,
             Some(crate::app::settings(Event::Restart)),
         )

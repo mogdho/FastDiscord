@@ -31,7 +31,7 @@ pub struct Transport {
 pub(super) const TAG: usize = 16;
 
 impl Transport {
-    /// The modes Yapfast asks for, best first.
+    /// The modes Fast Discord asks for, best first.
     pub const MODES: [&str; 2] = ["aead_aes256_gcm_rtpsize", "aead_xchacha20_poly1305_rtpsize"];
 
     pub fn new(mode: &str, key: &[u8]) -> Result<Self> {
@@ -44,7 +44,7 @@ impl Transport {
                 XChaCha20Poly1305::new_from_slice(key)
                     .map_err(|_| anyhow!("the stream key isn't 32 bytes"))?,
             ),
-            _ => bail!("Discord chose an encryption mode Yapfast doesn't know: {mode}"),
+            _ => bail!("Discord chose an encryption mode Fast Discord doesn't know: {mode}"),
         };
         Ok(Self {
             cipher,

@@ -1,5 +1,5 @@
 {
-  description = "Yapfast, a native Discord client";
+  description = "Fast Discord, a native Discord client";
 
   # Development happens in nix/flake.nix's shells; this flake only builds the
   # app, so `nix profile add github:yapfast/yapfast` needs no checkout.

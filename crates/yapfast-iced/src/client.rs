@@ -42,7 +42,7 @@ pub struct Client {
     sounds: Vec<yapfast_core::sounds::Sound>,
     alerts: Vec<yapfast_core::chat::Alert>,
     copied_picture: Option<Vec<u8>>,
-    /// An address outside Yapfast to ask before opening, as a masked link
+    /// An address outside Fast Discord to ask before opening, as a masked link
     /// does: a Rich Presence button's.
     leaving: Option<String>,
     /// Others see when this account types, as Messages' settings say; off,

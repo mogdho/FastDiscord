@@ -83,7 +83,7 @@ pub fn prepare(path: &Path) -> Result<Vec<u8>, String> {
 
 /// Replaces the saved copy only once the new file is complete.
 pub fn save(root: &Path, target: IconTarget, png: &[u8]) -> Result<(), String> {
-    let save = "Could not save the icon in Yapfast’s data folder.";
+    let save = "Could not save the icon in Fast Discord’s data folder.";
     std::fs::create_dir_all(root).map_err(|_| save)?;
     let mut file = tempfile::NamedTempFile::new_in(root).map_err(|_| save)?;
     file.write_all(png).map_err(|_| save)?;
@@ -126,8 +126,8 @@ impl Artwork {
             Self::Default => rasterize(svg.as_bytes(), size),
             Self::Theme(theme) => {
                 let svg = svg
-                    .replace("#ffbf47", &format!("#{:06x}", theme.accent.rgb_part()))
-                    .replace("#1d1607", &format!("#{:06x}", theme.on_accent.rgb_part()));
+                    .replace("#5865f2", &format!("#{:06x}", theme.accent.rgb_part()))
+                    .replace("#fff", &format!("#{:06x}", theme.on_accent.rgb_part()));
                 rasterize(svg.as_bytes(), size)
             }
             Self::Custom(image) => Some(rgba(scale(image, size))),
@@ -135,40 +135,32 @@ impl Artwork {
     }
 
     pub fn tray(&self, size: u32, unread: bool) -> Option<Rgba> {
-        let accent = match self {
-            Self::Default => 0xffbf47,
-            Self::Theme(theme) => theme.accent.rgb_part(),
-            Self::Custom(image) => {
-                let mut pixels = scale(image, size);
-                if unread {
-                    let badge = rasterize(
-                        br##"<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78">
-                            <circle cx="61" cy="61" r="16" fill="#202126"/>
-                            <circle cx="61" cy="61" r="12" fill="#f0545e"/>
-                        </svg>"##,
-                        size,
-                    )?;
-                    let badge = RgbaImage::from_raw(badge.width, badge.height, badge.pixels)?;
-                    imageops::overlay(&mut pixels, &badge, 0, 0);
-                }
-                return Some(rgba(pixels));
+        let mut pixels = match self {
+            Self::Default => {
+                let icon = rasterize(include_bytes!("../packaging/icon.svg"), size)?;
+                RgbaImage::from_raw(icon.width, icon.height, icon.pixels)?
             }
+            Self::Theme(theme) => {
+                let svg = include_str!("../packaging/icon.svg")
+                    .replace("#5865f2", &format!("#{:06x}", theme.accent.rgb_part()))
+                    .replace("#fff", &format!("#{:06x}", theme.on_accent.rgb_part()));
+                let icon = rasterize(svg.as_bytes(), size)?;
+                RgbaImage::from_raw(icon.width, icon.height, icon.pixels)?
+            }
+            Self::Custom(image) => scale(image, size),
         };
-        let mut svg = include_str!("../crates/yapfast-iced-kit/icons/logo.svg").replacen(
-            r##"fill="#fff" mask"##,
-            &format!("fill=\"#{accent:06x}\" mask"),
-            1,
-        );
         if unread {
-            svg = svg
-                .replacen("</mask>", r#"<circle cx="74" cy="74" r="21" /></mask>"#, 1)
-                .replacen(
-                    "</svg>",
-                    r##"<circle cx="74" cy="74" r="15" fill="#f0545e" /></svg>"##,
-                    1,
-                );
+            let badge = rasterize(
+                br##"<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
+                    <circle cx="444" cy="444" r="65" fill="#202126"/>
+                    <circle cx="444" cy="444" r="50" fill="#f0545e"/>
+                </svg>"##,
+                size,
+            )?;
+            let badge = RgbaImage::from_raw(badge.width, badge.height, badge.pixels)?;
+            imageops::overlay(&mut pixels, &badge, 0, 0);
         }
-        rasterize(svg.as_bytes(), size)
+        Some(rgba(pixels))
     }
 }
 
@@ -364,34 +356,41 @@ pub fn set_on(window: windows_sys::Win32::Foundation::HWND, artwork: &Artwork, u
 pub fn set_taskbar(window: windows_sys::Win32::Foundation::HWND, unread: u8) {
     use std::{mem::ManuallyDrop, sync::OnceLock};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetPropW, GetSystemMetrics, ICON_BIG, SM_CXICON, SendMessageW, WM_SETICON,
+        GetPropW, GetSystemMetrics, ICON_BIG, ICON_SMALL, ICON_SMALL2, SM_CXICON, SM_CXSMICON,
+        SendMessageW, WM_SETICON,
     };
 
-    static BADGES: [OnceLock<isize>; 10] = [const { OnceLock::new() }; 10];
+    static BADGES: [OnceLock<[isize; 2]>; 10] = [const { OnceLock::new() }; 10];
     // SAFETY: calls for this window run on its owning thread. Its icon
     // property, when present, is the box installed by set_on.
-    let base = unsafe {
+    let bases = unsafe {
         GetPropW(window, ICON_PROPERTY)
             .cast::<WindowIcons>()
             .as_ref()
     }
-    .map_or(0, |icons| icons[1].0 as isize);
-    let icon = if unread == 0 {
-        base
+    .map_or([0, 0], |icons| [icons[0].0 as isize, icons[1].0 as isize]);
+    let icons = if unread == 0 {
+        bases
     } else {
-        let badge = *BADGES[usize::from(unread.min(10) - 1)].get_or_init(|| {
-            // SAFETY: the metric has no pointer arguments.
-            let size = unsafe { GetSystemMetrics(SM_CXICON) }.clamp(16, ICON_SIZE as i32);
-            crate::tray::taskbar_badge(size as u32, unread)
-                .and_then(NativeIcon::from_rgba)
-                .map_or(0, |icon| ManuallyDrop::new(icon).0 as isize)
-        });
-        if badge == 0 { base } else { badge }
+        *BADGES[usize::from(unread.min(10) - 1)].get_or_init(|| {
+            let icon = |metric| {
+                // SAFETY: the metric has no pointer arguments.
+                let size = unsafe { GetSystemMetrics(metric) }.clamp(16, ICON_SIZE as i32);
+                crate::tray::taskbar_badge(size as u32, unread)
+                    .and_then(NativeIcon::from_rgba)
+                    .map_or(0, |icon| ManuallyDrop::new(icon).0 as isize)
+            };
+            [icon(SM_CXSMICON), icon(SM_CXICON)]
+        })
     };
-    if icon != 0 {
+    if icons[0] != 0 || icons[1] != 0 {
         // SAFETY: the window is live and the icon is owned by its property
         // or held in the process-lifetime badge cache.
-        unsafe { SendMessageW(window, WM_SETICON, ICON_BIG as usize, icon) };
+        unsafe {
+            SendMessageW(window, WM_SETICON, ICON_SMALL as usize, icons[0]);
+            SendMessageW(window, WM_SETICON, ICON_SMALL2 as usize, icons[0]);
+            SendMessageW(window, WM_SETICON, ICON_BIG as usize, icons[1]);
+        }
     }
 }
 

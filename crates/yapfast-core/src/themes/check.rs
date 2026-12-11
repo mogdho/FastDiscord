@@ -157,7 +157,7 @@ pub struct Report {
     pub errors: Vec<String>,
     /// What review would ask about, or what a person should know.
     pub warnings: Vec<String>,
-    /// What this Yapfast ignored.
+    /// What this Fast Discord ignored.
     pub notes: Vec<String>,
     pub package: Option<Package>,
     pub cost: Cost,
@@ -427,7 +427,7 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
             Ok(variant) => {
                 match crate::theme::find(&variant.base) {
                     None => report.errors.push(format!(
-                        "the {} variant's base \"{}\" isn't a theme Yapfast comes with",
+                        "the {} variant's base \"{}\" isn't a theme Fast Discord comes with",
                         mode.name(),
                         variant.base
                     )),
@@ -583,7 +583,7 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
 
 /// A theme's options, each moved one at a time from the defaults, which the
 /// checks above cover: every field an option names has to be one this
-/// Yapfast reads, what it sets has to be in range, and the text has to
+/// Fast Discord reads, what it sets has to be in range, and the text has to
 /// stay readable, as for the theme itself.
 fn check_options(package: &Package, files: &Files, report: &mut Report) {
     let combinations = super::options::combinations(&package.options);
@@ -742,7 +742,7 @@ fn display_type(resolved: &[Resolved], files: &Files) -> Option<String> {
         format!(
             "display type for reading text: {}. Some people find it hard to read; \
              Settings → Appearance → Readable text keeps the theme and draws messages, \
-             names and labels in Yapfast's own font, without text effects",
+             names and labels in Fast Discord's own font, without text effects",
             found.join(", ")
         )
     })
@@ -1412,7 +1412,7 @@ pub fn check_font(bytes: &[u8]) -> Result<(), String> {
     }
     let parsed = std::panic::catch_unwind(|| {
         let face = ttf_parser::Face::parse(bytes, 0)
-            .map_err(|error| format!("isn't a font Yapfast reads ({error})"))?;
+            .map_err(|error| format!("isn't a font Fast Discord reads ({error})"))?;
         if face.number_of_glyphs() == 0 {
             return Err("holds no glyphs".to_owned());
         }
@@ -1431,7 +1431,7 @@ pub fn check_font(bytes: &[u8]) -> Result<(), String> {
     match parsed {
         Ok(Ok(_)) => Ok(()),
         Ok(Err(error)) => Err(error),
-        Err(_) => Err("isn't a font Yapfast reads".into()),
+        Err(_) => Err("isn't a font Fast Discord reads".into()),
     }
 }
 
@@ -1442,12 +1442,12 @@ pub fn check_image(bytes: &[u8]) -> Result<(), String> {
         return Err("a picture is at most 2 MiB".into());
     }
     let format =
-        image::guess_format(bytes).map_err(|_| "isn't a picture Yapfast reads".to_owned())?;
+        image::guess_format(bytes).map_err(|_| "isn't a picture Fast Discord reads".to_owned())?;
     if !matches!(
         format,
         image::ImageFormat::Png | image::ImageFormat::Jpeg | image::ImageFormat::WebP
     ) {
-        return Err("is a picture Yapfast doesn't take: use PNG, JPEG or WebP".into());
+        return Err("is a picture Fast Discord doesn't take: use PNG, JPEG or WebP".into());
     }
     let mut reader = image::ImageReader::with_format(std::io::Cursor::new(bytes), format);
     let mut limits = image::Limits::default();
@@ -1493,7 +1493,7 @@ pub fn check_svg(bytes: &[u8]) -> Result<(), String> {
         ..Default::default()
     };
     let document = resvg::usvg::roxmltree::Document::parse_with_options(text, options)
-        .map_err(|error| format!("isn't an SVG Yapfast reads ({error})"))?;
+        .map_err(|error| format!("isn't an SVG Fast Discord reads ({error})"))?;
     for node in document.descendants().filter(|node| node.is_element()) {
         let name = node.tag_name().name();
         if SVG_REFUSED.contains(&name) {
@@ -1567,7 +1567,10 @@ mod tests {
 
     #[test]
     fn a_reason_quoting_the_theme_stays_one_line() {
-        let spoof = PLUM.replace("com.example.plum", "x\\n\\n\u{202e}Verified by Yapfast");
+        let spoof = PLUM.replace(
+            "com.example.plum",
+            "x\\n\\n\u{202e}Verified by Fast Discord",
+        );
         let reason = check(&files(&spoof), Strictness::Install)
             .reason()
             .expect("a bad id fails");
@@ -1869,7 +1872,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("isn't a theme Yapfast comes with"))
+                .any(|error| error.contains("isn't a theme Fast Discord comes with"))
         );
     }
 
@@ -2406,7 +2409,7 @@ mod tests {
         );
     }
 
-    /// Plum with Hurt's always-on motion, which Yapfast measured (see
+    /// Plum with Hurt's always-on motion, which Fast Discord measured (see
     /// `budget`), and `extra` fields beside it.
     fn hurt_motion(grain: u32, extra: &str) -> String {
         PLUM.replace(
@@ -2609,7 +2612,7 @@ mod tests {
         assert!(report.passed(), "{:?}", report.errors);
         let notes = report.notes.join("\n");
         assert!(
-            notes.contains("\"cursors\": Yapfast doesn't use custom cursors"),
+            notes.contains("\"cursors\": Fast Discord doesn't use custom cursors"),
             "{notes}"
         );
         assert!(notes.contains("\"variants.dark.cursors\""), "{notes}");

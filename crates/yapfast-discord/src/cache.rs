@@ -1,8 +1,8 @@
-//! Discord as Yapfast last saw it, on disk, so the next start shows it at once
-//! while Yapfast connects, and Discord's answers replace it as they come.
+//! Discord as Fast Discord last saw it, on disk, so the next start shows it at once
+//! while Fast Discord connects, and Discord's answers replace it as they come.
 //!
 //! - `discord-account.json`: who the account is, its servers and their
-//!   channels, its DMs, friends and status; the names Yapfast learned, which
+//!   channels, its DMs, friends and status; the names Fast Discord learned, which
 //!   messages and member lists show people by; and the member lists shown
 //!   lately. Calls and who is in voice are left out, since they're over by
 //!   then. Written at most every [`SAVE_DELAY`] while connected.
@@ -70,7 +70,7 @@ use crate::{
 
 /// Changes within this long go to disk together.
 const SAVE_DELAY: Duration = Duration::from_secs(20);
-/// Where on Discord's CDN the pictures Yapfast keeps live.
+/// Where on Discord's CDN the pictures Fast Discord keeps live.
 const PICTURE_PATHS: [&str; 11] = [
     "/assets/",
     "/app-assets/",
@@ -186,7 +186,7 @@ pub fn keep_in(file: PathBuf) {
                 prune(previews, PREVIEWS_SIZE, usize::MAX);
             }
             prune(&pictures, PICTURES_SIZE, usize::MAX);
-            // Downloads Yapfast didn't finish before it last closed.
+            // Downloads Fast Discord didn't finish before it last closed.
             for_each_file(&gifs, |file| {
                 if is_gif_download(file) {
                     let _ = std::fs::remove_file(file);
@@ -195,13 +195,13 @@ pub fn keep_in(file: PathBuf) {
             prune(&gifs, GIFS_SIZE, usize::MAX);
             prune(&messages, u64::MAX, CHANNELS);
             prune(&profiles, u64::MAX, PROFILES);
-            // Videos played before Yapfast last closed.
+            // Videos played before Fast Discord last closed.
             prune(&videos, 0, 0);
         });
     }
 }
 
-/// Deletes `files`, and those in `directories`, that Yapfast kept before it
+/// Deletes `files`, and those in `directories`, that Fast Discord kept before it
 /// encrypted them.
 fn unsealed(files: impl Iterator<Item = PathBuf>, directories: [&Path; 2]) {
     let kept = directories
@@ -868,7 +868,7 @@ pub(crate) fn save_profile(guild: &str, user: &str, profile: &Profile) {
     }
 }
 
-/// Where the picture at `url` is kept, if it's one Yapfast keeps: plain
+/// Where the picture at `url` is kept, if it's one Fast Discord keeps: plain
 /// when it's public on Discord's CDN, else encrypted. The media proxy signs
 /// its addresses for a while; the signature isn't part of the key, so a
 /// picture signed again is found.
@@ -1021,7 +1021,7 @@ pub fn kept_picture(url: &str) -> Option<KeptPicture> {
     picture_file(url).filter(|kept| kept.file().is_file())
 }
 
-/// Keeps the picture downloaded from `url`, if it's one Yapfast keeps, and
+/// Keeps the picture downloaded from `url`, if it's one Fast Discord keeps, and
 /// gives it back; none only when keeping it panicked.
 pub(crate) async fn keep_picture(url: &str, data: Vec<u8>) -> Option<Vec<u8>> {
     let kept = picture_file(url).filter(|_| data.len() <= LARGEST_PICTURE);
@@ -1158,7 +1158,7 @@ fn write_with(
 }
 
 /// Opens `file` with `options`, making its folder first if it's gone: one
-/// made at the start, or the whole data folder, can be deleted while Yapfast
+/// made at the start, or the whole data folder, can be deleted while Fast Discord
 /// runs, by a cleaner, and every save after would fail.
 pub(crate) fn open_in_folder(
     options: &std::fs::OpenOptions,
@@ -1280,7 +1280,7 @@ mod tests {
         assert_eq!(kept.len(), CHANNEL_MESSAGES);
         assert_eq!(kept[0].id, "6", "the oldest go");
         assert!(messages("../40").is_empty() && messages("41").is_empty());
-        // A channel kept before Yapfast encrypted them goes.
+        // A channel kept before Fast Discord encrypted them goes.
         let earlier = messages_directory().unwrap().join("41.json");
         std::fs::write(&earlier, br#"{"login":"","messages":[]}"#).unwrap();
         unsealed(

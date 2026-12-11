@@ -1,4 +1,4 @@
-//! Starting Yapfast when the person signs in to their computer: a value in the
+//! Starting Fast Discord when the person signs in to their computer: a value in the
 //! registry's Run key on Windows, an XDG autostart entry on Linux. The entry is
 //! the setting, so one turned off in Task Manager, or a deleted file, shows as
 //! off in Settings too. The tray mode adds the `--background` argument.
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use yapfast_iced::Autostart;
 
-/// Whether this platform can start Yapfast at sign-in.
+/// Whether this platform can start Fast Discord at sign-in.
 pub const SUPPORTED: bool = cfg!(any(target_os = "linux", windows));
 
 /// The name the entry goes by: the Run key's value, and the Inno Setup
@@ -15,12 +15,12 @@ pub const SUPPORTED: bool = cfg!(any(target_os = "linux", windows));
 #[cfg(windows)]
 const NAME: &str = "Yapfast";
 
-/// How Yapfast starts when the person signs in.
+/// How Fast Discord starts when the person signs in.
 pub fn mode() -> Autostart {
     platform::mode()
 }
 
-/// Changes how Yapfast starts at sign-in.
+/// Changes how Fast Discord starts at sign-in.
 pub fn set(mode: Autostart) -> std::io::Result<()> {
     match mode {
         Autostart::Off => platform::remove(),
@@ -28,7 +28,7 @@ pub fn set(mode: Autostart) -> std::io::Result<()> {
     }
 }
 
-/// Points an entry at this Yapfast, after its folder moved or an update.
+/// Points an entry at this Fast Discord, after its folder moved or an update.
 pub fn refresh() {
     let mode = mode();
     if mode != Autostart::Off
@@ -38,7 +38,7 @@ pub fn refresh() {
     }
 }
 
-/// What starts Yapfast with the data folder this one uses.
+/// What starts Fast Discord with the data folder this one uses.
 fn command(mode: Autostart) -> std::io::Result<Vec<String>> {
     let program = std::env::current_exe()?;
     #[cfg(target_os = "linux")]
@@ -208,8 +208,8 @@ mod linux {
             .map(|argument| desktop_entry::quoted(argument))
             .collect();
         let text = format!(
-            "[Desktop Entry]\nType=Application\nName=Yapfast\n\
-             Comment=Starts Yapfast when you sign in\n\
+            "[Desktop Entry]\nType=Application\nName=Fast Discord\n\
+             Comment=Starts Fast Discord when you sign in\n\
              Exec={}\nIcon={}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
             exec.join(" "),
             crate::icon::APP_ID,
@@ -237,7 +237,7 @@ mod linux {
             assert!(text.contains(
                 r#"Exec="/opt/Yapfast Builds/yapfast" --background --data-dir "/home/a/100%% \$data""#
             ));
-            assert!(text.contains("Name=Yapfast\n"));
+            assert!(text.contains("Name=Fast Discord\n"));
         }
 
         #[test]

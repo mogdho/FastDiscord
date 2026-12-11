@@ -452,7 +452,7 @@ impl Watch {
         }
         tracing::warn!(%error, "Discord gave no Spotify token");
         // Asking again wouldn't change a refusal, and refusals count against
-        // everything else Yapfast asks of Discord.
+        // everything else Fast Discord asks of Discord.
         match error.downcast_ref::<Refused>() {
             Some(Refused(status))
                 if status.is_client_error() && *status != StatusCode::TOO_MANY_REQUESTS =>
@@ -1073,7 +1073,7 @@ mod tests {
         assert_eq!(shown["sync_id"], "song");
         let (mut socket, asked) = dealer_connects(&dealer).await;
         assert_eq!(asked, "/?access_token=fresh", "the renewed token");
-        // Spotify says which connection this is; Yapfast asks for its changes.
+        // Spotify says which connection this is; Fast Discord asks for its changes.
         let hello = json!({"type": "message", "uri": "hm://pusher/v1/connections/abc%3D"});
         socket.send(Message::text(hello.to_string())).await.unwrap();
         until_seen(&seen, |line| {

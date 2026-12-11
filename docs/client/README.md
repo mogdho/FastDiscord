@@ -1,6 +1,6 @@
 # The client
 
-Yapfast's window is `crates/yapfast-iced`, written in
+Fast Discord's window is `crates/yapfast-iced`, written in
 [iced](https://iced.rs) 0.14 on the widgets of `crates/yapfast-iced-kit`. It
 drives `yapfast-core` through `Action`s, `AppState`, effects and the
 backend's events ([architecture](../architecture.md)), so drafts, sending,

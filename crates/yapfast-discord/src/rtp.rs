@@ -28,7 +28,7 @@ pub use rtcp::*;
 pub use timing::*;
 pub use transport::*;
 
-/// The payload types Yapfast offers Discord, as Discord's clients number them.
+/// The payload types Fast Discord offers Discord, as Discord's clients number them.
 pub const OPUS: u8 = 120;
 pub const H264: u8 = 101;
 pub const H264_RTX: u8 = 102;
@@ -39,7 +39,7 @@ pub const H265_RTX: u8 = 104;
 pub const AV1: u8 = 107;
 pub const AV1_RTX: u8 = 108;
 
-/// The video codecs Yapfast sends or receives.
+/// The video codecs Fast Discord sends or receives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Codec {
     Vp8,

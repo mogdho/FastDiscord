@@ -168,7 +168,7 @@ Each part of the window has its module:
   parts), `browser`, and `control_file` (the command file the test display
   drives);
 - what runs with no screen open: `keybinds` (the keybinds' watcher),
-  `away` (whether someone is using Yapfast), `updates` (the update
+  `away` (whether someone is using Fast Discord), `updates` (the update
   check).
 
 `themes` makes the kit's theme from the core's palette, and `layout`

@@ -1,4 +1,4 @@
-//! Opus, from the libopus inside Yapfast's libwebrtc archive, which every Yapfast
+//! Opus, from the libopus inside Fast Discord's libwebrtc archive, which every Fast Discord
 //! build links already. A second libopus, such as `opus2` builds, would put
 //! the same symbols in the binary twice.
 

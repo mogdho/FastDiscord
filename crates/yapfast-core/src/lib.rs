@@ -1,4 +1,4 @@
-//! Yapfast's application state and native network services, independent of the UI.
+//! Fast Discord's application state and native network services, independent of the UI.
 //! Matrix and Discord are the `matrix` and `discord` Cargo features.
 // Matrix sync's encrypted-event futures exceed rustc's default trait depth.
 #![recursion_limit = "256"]
@@ -109,7 +109,7 @@ pub fn init_tls() -> anyhow::Result<()> {
         .map_err(|_| anyhow::anyhow!("could not initialize the TLS provider"))
 }
 
-/// Where Yapfast keeps its sessions and local settings unless given --data-dir.
+/// Where Fast Discord keeps its sessions and local settings unless given --data-dir.
 pub fn default_directory() -> anyhow::Result<std::path::PathBuf> {
     directories::ProjectDirs::from("io.github", "yapfast", "Yapfast")
         .map(|dirs| dirs.data_local_dir().to_owned())

@@ -1,9 +1,9 @@
 # The vendored toolkit
 
 `vendor/iced_tiny_skia` and `vendor/iced_wgpu` are iced 0.14's renderers
-with Yapfast's changes, patched in through `[patch.crates-io]`; the crate
+with Fast Discord's changes, patched in through `[patch.crates-io]`; the crate
 pins iced to 0.14.0 to match. Their `README.yapfast.md` files list the
-changes, and each is marked `Yapfast port` in the source. The tiny-skia
+changes, and each is marked `Fast Discord port` in the source. The tiny-skia
 ones draw pictures from the app's own pixels, copy pictures and glyphs onto
 the frame directly, clip by rectangles instead of masks, merge damage,
 draw video frames through the app's hook, keep each saved frame's

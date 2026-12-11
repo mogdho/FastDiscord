@@ -1,5 +1,5 @@
 {
-  description = "Yapfast native desktop development environment";
+  description = "Fast Discord native desktop development environment";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
 
@@ -57,7 +57,7 @@
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER = pkgs.writeShellScript "yapfast-linker" ''
             exec ${pkgs.llvmPackages_21.clang}/bin/clang --ld-path=${pkgs.mold-wrapped}/bin/ld.mold "$@"
           '';
-          # The libraries Yapfast opens at run time, such as the Vulkan loader,
+          # The libraries Fast Discord opens at run time, such as the Vulkan loader,
           # which no runpath names.
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (runtimeLibraries ++ [ pkgs.stdenv.cc.cc.lib ]);
           CC = "clang";
@@ -69,7 +69,7 @@
           shellHook = ''
             export LD_LIBRARY_PATH="/run/opengl-driver/lib:$LD_LIBRARY_PATH"
             # Only people see the greeting; commands run through the shell don't.
-            [ -t 1 ] && echo "Yapfast dev shell. Run scripts/check --fast or cargo run --profile fast."
+            [ -t 1 ] && echo "Fast Discord dev shell. Run scripts/check --fast or cargo run --profile fast."
           '';
         };
         windows = pkgs.mkShell {

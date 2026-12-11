@@ -1,9 +1,9 @@
-//! Which renderer draws, chosen once as Yapfast starts: the GPU setting,
+//! Which renderer draws, chosen once as Fast Discord starts: the GPU setting,
 //! unless `--renderer` says otherwise for this start. A GPU that fails to
-//! start ends the window (`Exit::UseSoftware`); `main` starts Yapfast again
+//! start ends the window (`Exit::UseSoftware`); `main` starts Fast Discord again
 //! on the CPU with the reason, and that start says so and turns the setting
 //! off. The window system allows one renderer per process, so a changed
-//! setting applies from the next start (Settings' Restart Yapfast).
+//! setting applies from the next start (Settings' Restart Fast Discord).
 
 use std::path::Path;
 
@@ -19,7 +19,8 @@ pub struct Plan {
 
 /// What a start after a failed GPU says. The technical reason stays in the
 /// log.
-pub const NOTICE: &str = "GPU rendering failed to start, so Yapfast is using software rendering.";
+pub const NOTICE: &str =
+    "GPU rendering failed to start, so Fast Discord is using software rendering.";
 
 /// The renderer `requested` (`--renderer`) or kept in `layout.json`; after
 /// a GPU failure (`failure`), the CPU, with the setting turned off.

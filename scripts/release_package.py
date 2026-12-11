@@ -35,7 +35,8 @@ def license_file(path):
 def names_home(contents):
     """Whether a binary names this machine's home folder, as Rust's panic
     messages and C's asserts do when built without scripts/release-env."""
-    return any(str(Path.home()).encode(encoding) in contents for encoding in ("utf-8", "utf-16-le"))
+    return any(home.encode(encoding) in contents for encoding in ("utf-8", "utf-16-le")
+               for home in {str(Path.home()), Path.home().as_posix()})
 
 
 def source_snapshot(metadata, base, temporary, destination):
@@ -44,11 +45,15 @@ def source_snapshot(metadata, base, temporary, destination):
     them. Returns whether it does."""
     source = temporary / f"{base}-source"
     source.mkdir()
-    # Only what the repository tracks: the folders also hold private,
-    # ignored material.
-    tracked = subprocess.check_output(["git", "ls-files", "-z", "--", *SOURCE_FILES, *SOURCE_DIRECTORIES],
+    # Only what the repository tracks or would: the folders also hold private,
+    # ignored material. Files not committed yet are in the build, so they come
+    # too, and ones deleted since the commit don't.
+    tracked = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+                                       *SOURCE_FILES, *SOURCE_DIRECTORIES],
                                       cwd=ROOT, timeout=30).decode().split("\0")
     for name in filter(None, tracked):
+        if not (ROOT / name).is_file():
+            continue
         (source / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, source / name)
     # Only the Matrix flavour builds the AGPL RTC dependencies.
@@ -61,7 +66,10 @@ def source_snapshot(metadata, base, temporary, destination):
     # a nightly's Linux and Windows jobs, zip the same snapshot.
     committed = int(subprocess.check_output(["git", "log", "-1", "--format=%ct"], cwd=ROOT, timeout=30))
     for path in source.rglob("*"):
-        os.utime(path, (committed, committed), follow_symlinks=False)
+        if os.utime in os.supports_follow_symlinks:
+            os.utime(path, (committed, committed), follow_symlinks=False)
+        else:
+            os.utime(path, (committed, committed))
     zip_directory(source, destination)
     return rtc is not None
 

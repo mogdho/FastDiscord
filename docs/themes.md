@@ -1,6 +1,6 @@
 # Themes
 
-Settings → Appearance offers the themes Yapfast comes with and the person's
+Settings → Appearance offers the themes Fast Discord comes with and the person's
 own as quick choices. Settings → Themes is the dedicated theme-management
 destination. It currently manages installed packages and custom themes, their
 options, content permission, performance and reduced motion. Its Marketplace
@@ -20,7 +20,7 @@ resolved with `Package::resolve_with`, and converted at that same boundary;
 see [the client's theme](client/window.md#theme). The
 choice is kept in `layout.json` as `theme`, the theme's id, and applied
 before the window's first frame, and again to a window made anew. With none
-kept, the window shows Bonfire. An id Yapfast doesn't know, or a deleted
+kept, the window shows Bonfire. An id Fast Discord doesn't know, or a deleted
 theme's, shows Yap. The window-control command `theme ID` chooses and keeps
 one as Appearance and Themes do.
 
@@ -51,13 +51,13 @@ target intact, and restoring a theme after Turn off consumes that target.
 colour-only theme stays as it is), held keys counting once, and is
 handled above settings and other overlays, and while a field such as the
 composer has the keys, so a problematic package cannot trap the person
-behind themed UI. Sign-in, a link's confirmation (leaving Yapfast, an app's
+behind themed UI. Sign-in, a link's confirmation (leaving Fast Discord, an app's
 authorization, a gift) and a theme's review always show the whole window in
 the stock look, with no theme's colours, faces, icons, art, overlays, tint or
 particles, so a theme can't dress up or draw over what it asks the person to
 judge. Removing the theme on trial ends the trial. Themes can't set the
 danger colours; danger text is darkened or lightened, keeping its hue, until
-it reads at 4.5:1 on the theme's chat. Started with `--default-theme`, Yapfast shows the default
+it reads at 4.5:1 on the theme's chat. Started with `--default-theme`, Fast Discord shows the default
 look for that run only, keeping the theme chosen (Back offers it). A package missing its preferred dark
 variant uses its light variant. A dual-variant package's Auto choice follows
 iced's live system light/dark mode without changing its persisted package id.
@@ -75,7 +75,7 @@ folder (its files' digest, so one never goes stale); a start reads those,
 making any missing ones side by side, and drops those of removed packages.
 
 Installed rows identify the package's authors, version, available dark/light
-modes and description, and name any package fields this Yapfast left out.
+modes and description, and name any package fields this Fast Discord left out.
 An entry whose stored manifest is missing, changed or otherwise refused by
 the core remains visible under **Themes that couldn't be opened**, together
 with the verification error; it is never silently treated as uninstalled.
@@ -300,7 +300,7 @@ on one with no window (`crates/yapfast-iced/src/theme_cli.rs`):
   into a folder that's empty or not there yet.
 
 On Windows the commands print into the PowerShell or cmd window they're run
-from. Yapfast is a window program there, so the prompt may come back before
+from. Fast Discord is a window program there, so the prompt may come back before
 the output; piping it (`yapfast theme check .\mytheme | Out-Host`) waits for
 it.
 
@@ -370,23 +370,23 @@ draws as before. Exported (`yapfast theme export`), and in a theme's
 folder, they're written by those package names, over any the folder gives.
 
 `base` is the built-in theme the first copy came from (a copy of a custom
-theme takes its base). Yapfast writes every colour, but a colour that's missing,
+theme takes its base). Fast Discord writes every colour, but a colour that's missing,
 such as one added in a later version, or that isn't a colour, takes the
-base's value, and a name Yapfast doesn't know is ignored, so themes survive new
+base's value, and a name Fast Discord doesn't know is ignored, so themes survive new
 colours. Guided themes additionally keep their `creator` recipe and a relative
 `folder` containing their package assets. Ids are `custom:` and a number, and no built-in id has a colon, so
-they can't collide; on reading, Yapfast gives a fresh one to any custom theme
+they can't collide; on reading, Fast Discord gives a fresh one to any custom theme
 whose id isn't of that form or repeats another's. The editor's temporary fields
 exist only while it's open.
 
-At startup, a missing folder under Yapfast's exact managed
+At startup, a missing folder under Fast Discord's exact managed
 `themes/creator/<id>` path can be regenerated from its saved creator recipe
 when it uses only reproducible built-in assets. Arbitrary custom folder paths,
 and recipes whose imported font or picture bytes are gone, are never rewritten.
 
 | Theme | Id | Dark | Accent | From |
 | --- | --- | --- | --- | --- |
-| Yap | `yap` | yes | marigold | Yapfast's own |
+| Yap | `yap` | yes | marigold | Fast Discord's own |
 | Bonfire | `bonfire` | yes | blurple | Discord's Dark theme, the default |
 | Catppuccin Mocha | `catppuccin-mocha` | yes | mauve | [Catppuccin](https://github.com/catppuccin/catppuccin) |
 | Dracula | `dracula` | yes | purple | [Dracula](https://draculatheme.com/contribute) |
@@ -395,13 +395,13 @@ and recipes whose imported font or picture bytes are gone, are never rewritten.
 | Tokyo Night | `tokyo-night` | yes | blue | [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), Night style |
 | Catppuccin Latte | `catppuccin-latte` | no | mauve | [Catppuccin](https://github.com/catppuccin/catppuccin) |
 | Rosé Pine Dawn | `rose-pine-dawn` | no | rose | [Rosé Pine](https://rosepinetheme.com/palette/) |
-| Sakura | `sakura` | no | blossom pink | Yapfast's own |
+| Sakura | `sakura` | no | blossom pink | Fast Discord's own |
 
 The palettes of Catppuccin, Dracula, Nord, Gruvbox, Tokyo Night and Rosé Pine
 are published under the MIT licence; thanks to their authors. For Tokyo
 Night, the steps between its grounds and text (bg_highlight, fg_gutter, dark3,
-dark5) are named as folke's tokyonight.nvim names them. Yapfast takes their
-colours, not their names for UI parts, so each mapping is Yapfast's:
+dark5) are named as folke's tokyonight.nvim names them. Fast Discord takes their
+colours, not their names for UI parts, so each mapping is Fast Discord's:
 
 - The ground steps go rail, sidebar, chat from the deepest to the one text
   sits on, with raised surfaces (popovers, reactions, stage tiles) and the
@@ -441,7 +441,7 @@ custom theme made from Bonfire keeps them while its link colour is
 Bonfire's; every other theme draws those from its own colours.
 
 Discord role colours stay as servers set them, and some read faintly on a
-light theme; Yapfast doesn't adjust them yet.
+light theme; Fast Discord doesn't adjust them yet.
 
 ## Sharing themes
 
@@ -481,18 +481,18 @@ It differs from a custom theme in `layout.json` in two ways. `format` and
 away, so that no other JSON, `layout.json`'s own entries included, loads as
 a theme by accident, and one with a higher `version` than the app knows is
 turned away with a note to update. `version` grows only for a change an older
-Yapfast would read wrongly; a colour added later doesn't need it, as a missing
-colour takes the base's. And there is no `id`: Yapfast gives the imported
+Fast Discord would read wrongly; a colour added later doesn't need it, as a missing
+colour takes the base's. And there is no `id`: Fast Discord gives the imported
 theme the next free `custom:` id, so importing a file twice makes two themes
 and a shared file never collides with the reader's.
 
 Reading follows the same rules as `layout.json`. A colour that is missing or
-isn't a colour takes the base's value, and a name Yapfast doesn't know is
+isn't a colour takes the base's value, and a name Fast Discord doesn't know is
 ignored, so a file from a newer or older version loads; the note after the
 import counts the colours that weren't colours. A `pill` or `header` the
 file names is the theme's own part, as in `layout.json`; one it doesn't name
 follows the theme's colour. A file with no colour name
-Yapfast knows isn't a theme, and is turned away. The name loses control
+Fast Discord knows isn't a theme, and is turned away. The name loses control
 characters and stops at 48 characters; a file without one imports as
 "Imported theme". A file over 64 KiB (a theme is about 2 KiB) isn't read. A
 theme's colours are the only data in it, and nothing in a file is run or
@@ -500,7 +500,7 @@ fetched.
 
 ## Fonts
 
-Settings → Appearance has a FONT section for drawing all of Yapfast in the
+Settings → Appearance has a FONT section for drawing all of Fast Discord in the
 person's own font. Choose font files opens the system's file dialog, which
 takes several files at once; the list shows each file by name with the faces
 it gave ("Regular, Bold Italic") and a Remove button. Choosing again adds to

@@ -51,11 +51,11 @@ pkgs.runCommand "yapfast-appdir-${yapfast.version}" {
   printf '%s\n' "$build" > "$out/build.json"
   mkdir -p "$appdir/usr/bin"
   # wrapProgram's wrapper sets Nix's library path; the binary itself is beside it.
-  cp ${yapfast}/bin/.yapfast-wrapped "$appdir/usr/bin/yapfast"
-  chmod u+w "$appdir/usr/bin/yapfast"
-  patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath "$appdir/usr/bin/yapfast"
+  cp ${yapfast}/bin/.fast-discord-wrapped "$appdir/usr/bin/fast-discord"
+  chmod u+w "$appdir/usr/bin/fast-discord"
+  patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath "$appdir/usr/bin/fast-discord"
 
-  needed=$(readelf -d "$appdir/usr/bin/yapfast" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
+  needed=$(readelf -d "$appdir/usr/bin/fast-discord" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
   for library in $needed; do
     case " ${toString hostLibraries} " in
       *" $library "*) ;;
@@ -63,7 +63,7 @@ pkgs.runCommand "yapfast-appdir-${yapfast.version}" {
     esac
   done
   newest() {
-    readelf -V "$appdir/usr/bin/yapfast" | grep -o "Name: $1_[0-9.]*" | sed "s/Name: $1_//" | sort -uV | tail -1
+    readelf -V "$appdir/usr/bin/fast-discord" | grep -o "Name: $1_[0-9.]*" | sed "s/Name: $1_//" | sort -uV | tail -1
   }
   for pair in GLIBC:${glibcFloor} GLIBCXX:${libstdcxxFloor}; do
     name=''${pair%%:*} floor=''${pair#*:} asked=$(newest "''${pair%%:*}")
@@ -76,7 +76,7 @@ pkgs.runCommand "yapfast-appdir-${yapfast.version}" {
   share=${yapfast}/share
   cp -r "$share" "$appdir/usr/share"
   chmod -R u+w "$appdir/usr/share"
-  ln -s usr/bin/yapfast "$appdir/AppRun"
+  ln -s usr/bin/fast-discord "$appdir/AppRun"
   ln -s usr/share/applications/${id}.desktop "$appdir/${id}.desktop"
   ln -s usr/share/icons/hicolor/scalable/apps/${id}.svg "$appdir/${id}.svg"
   # File managers show .DirIcon as the AppImage's thumbnail, and want a PNG.

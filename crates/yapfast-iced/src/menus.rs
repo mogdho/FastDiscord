@@ -850,7 +850,7 @@ fn carry_out(app: &mut App, row: &MenuRow, ticked: Option<bool>, stays: bool) ->
 }
 
 /// The web address a link in a message's text leads to: a masked link's,
-/// behind the question asked before leaving. A mention or one of Yapfast's
+/// behind the question asked before leaving. A mention or one of Fast Discord's
 /// own links has none.
 pub fn web_address(link: &str) -> Option<&str> {
     let link = yapfast_core::links::masked(link).unwrap_or(link);

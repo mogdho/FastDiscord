@@ -130,7 +130,7 @@ On Windows the hook names a key as winit does, so it matches what the window
 recorded: a key with a scan code of 0, as keyboard software and remappers
 send, takes it from its virtual key in the focused window's keyboard layout,
 and every code goes through winit's own mapping. Before this the hook missed
-such keys altogether, in other apps and in Yapfast. Windows' made-up Left
+such keys altogether, in other apps and in Fast Discord. Windows' made-up Left
 Ctrl that AltGr sends holds nothing.
 
 Windows may never send a key-up: the secure desktop (UAC, the lock screen)
@@ -144,15 +144,15 @@ that's up. `YAPFAST_LOG=debug` logs a few key events that might be a bound key
 heard as another (a scan code of 0, or a bound key's virtual key with another
 scan code); other keys are never logged.
 
-The hooks heard nothing while Yapfast's own window had the focus, in every
+The hooks heard nothing while Fast Discord's own window had the focus, in every
 release up to 0.4.1 (issue #249): keybinds worked with another app in front
-and stopped as Yapfast came to the front. winit registers the process for raw
-keyboard and mouse input as its event loop starts, for device events Yapfast
+and stopped as Fast Discord came to the front. winit registers the process for raw
+keyboard and mouse input as its event loop starts, for device events Fast Discord
 never reads, and Windows calls no low-level hook of a process registered so
 while one of its windows has the focus. So the hook's start removes that
 registration (`RIDEV_REMOVE`), and logs it. As a second line, the window's own
 key and side-button events go to the hook's thread, which runs keybinds by
-them until a hook has heard a bound key with Yapfast focused. Windows hands a
+them until a hook has heard a bound key with Fast Discord focused. Windows hands a
 key to the hook before the window, so each key counts once. If that ever
 happens the log says "the window's keys stand in". Wine calls the hooks
 whatever is registered, so neither half shows there: the raw-input cause
@@ -161,7 +161,7 @@ real Windows.
 
 Where none of these works, as on a wlroots desktop such as Sway, which has no
 GlobalShortcuts, the window's own key events stand in, so keybinds work while
-Yapfast is in front, and settings say so, as Discord's browser client does.
+Fast Discord is in front, and settings say so, as Discord's browser client does.
 The watcher runs while any keybind is set, in calls or not, and with the
 window closed to the tray: a thread blocked on the X server or in the hooks'
 message loop, or the portal's task on the network runtime. Changing a keybind

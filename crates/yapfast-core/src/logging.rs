@@ -9,7 +9,7 @@ pub fn init() {
         .try_init();
 }
 
-/// Logs to standard error, for a worker whose standard output is for Yapfast.
+/// Logs to standard error, for a worker whose standard output is for Fast Discord.
 pub fn init_to_stderr() {
     let _ = tracing_subscriber::registry()
         .with(
@@ -20,7 +20,7 @@ pub fn init_to_stderr() {
         .try_init();
 }
 
-/// Logs to `path`, for a Yapfast started without a console, as from Windows'
+/// Logs to `path`, for a Fast Discord started without a console, as from Windows'
 /// Explorer. Each start adds to it; one past [`LOG_FILE_SIZE`] starts over.
 /// Falls back to standard output when the file won't open.
 pub fn init_to_file(path: &Path) {
@@ -55,7 +55,7 @@ pub fn init_to_file(path: &Path) {
         .try_init();
 }
 
-/// Where a worker Yapfast starts writes its logs: Yapfast's log file, or Yapfast's
+/// Where a worker Fast Discord starts writes its logs: Fast Discord's log file, or Fast Discord's
 /// own standard error.
 pub fn for_worker() -> Stdio {
     LOG_FILE
@@ -69,7 +69,7 @@ static LOG_FILE: OnceLock<File> = OnceLock::new();
 const LOG_FILE_SIZE: u64 = 4 << 20;
 
 // Dependency debug logs can contain tokens or message content. Keep them off.
-// `YAPFAST_LOG=debug` shows Yapfast's own, such as what Go Live's servers say.
+// `YAPFAST_LOG=debug` shows Fast Discord's own, such as what Go Live's servers say.
 fn filter() -> Targets {
     let level = if std::env::var("YAPFAST_LOG").is_ok_and(|level| level == "debug") {
         LevelFilter::DEBUG

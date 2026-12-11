@@ -1,5 +1,5 @@
-//! The title bar Yapfast draws in place of the desktop's, with its Discord
-//! look: Back and Forward, where Yapfast is in the middle, Inbox and Help,
+//! The title bar Fast Discord draws in place of the desktop's, with its Discord
+//! look: Back and Forward, where Fast Discord is in the middle, Inbox and Help,
 //! then minimize, maximize and close. Pressing and moving it moves the
 //! window, a double click maximizes it, and its edges resize it. Where the
 //! desktop draws the title bar, or none (a tiling compositor), the bar still
@@ -9,7 +9,7 @@
 //! with unread messages, and Mentions the messages that ping this account,
 //! under Discord's own filter menu, each jumping to its message.
 //!
-//! Whether Yapfast draws it is the desktop's way (`frame.rs`) until
+//! Whether Fast Discord draws it is the desktop's way (`frame.rs`) until
 //! Appearance's "Use the system title bar" chooses. A window is made with
 //! the frame or without; changing it makes the window again.
 
@@ -60,14 +60,14 @@ const DRAG_AFTER: f32 = 3.0;
 const EDGE: f32 = 5.0;
 const CORNER: f32 = 8.0;
 
-/// Whether Yapfast draws the title bar, as `system` (Appearance's choice)
+/// Whether Fast Discord draws the title bar, as `system` (Appearance's choice)
 /// or else the desktop's way has it: on Linux where the desktop frames no
 /// windows, and on Windows, where Discord's look draws its own.
 pub fn own(system: Option<bool>) -> bool {
     offered() && !system.unwrap_or_else(system_by_default)
 }
 
-/// Where Yapfast can draw its own title bar.
+/// Where Fast Discord can draw its own title bar.
 pub fn offered() -> bool {
     cfg!(any(target_os = "linux", windows))
 }
@@ -110,7 +110,7 @@ pub enum Event {
     /// makes it), read at the size `Shell::sized` counts so.
     State(bool, bool, u32),
     /// What the desktop says; `None` (Wayland can't tell) leaves what
-    /// Yapfast knows, such as its own Minimize.
+    /// Fast Discord knows, such as its own Minimize.
     Minimized(Option<bool>),
 }
 
@@ -330,7 +330,7 @@ pub fn fit_window(app: &mut App) {
     }
 }
 
-/// The room the title bar takes at the window's top: Yapfast's own, or
+/// The room the title bar takes at the window's top: Fast Discord's own, or
 /// Discord's bar under the desktop's.
 pub fn bar_height(app: &App) -> f32 {
     if (app.shell.own_title_bar || app.shell.bar_under_frame) && !full_screen(app) {
@@ -821,7 +821,7 @@ pub fn inbox_sync(app: &mut App) {
     }
 }
 
-/// The bar across the window's top: Yapfast's frame, or Discord's bar
+/// The bar across the window's top: Fast Discord's frame, or Discord's bar
 /// under the desktop's.
 pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
     if bar_height(app) == 0.0 {
@@ -832,7 +832,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
     let state = app.client.state();
     let settings_open = app.win.settings.is_open();
     let place = if !workspace {
-        "Yapfast".to_owned()
+        "Fast Discord".to_owned()
     } else if app.sidebar.header.server.is_none() {
         "Direct Messages".to_owned()
     } else {
@@ -915,7 +915,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
             }),
         );
     }
-    // The window's buttons, and a ground that moves it, only while Yapfast
+    // The window's buttons, and a ground that moves it, only while Fast Discord
     // draws the frame; under the desktop's the bar is Discord's alone.
     let framed = app.shell.own_title_bar;
     if framed {
@@ -1167,7 +1167,7 @@ pub fn resize_edges(app: &App) -> Option<Element<'_, Message>> {
     Some(column![top, sides, bottom].into())
 }
 
-/// Whether the inbox popout shows: open, under Yapfast's own bar, over the
+/// Whether the inbox popout shows: open, under Fast Discord's own bar, over the
 /// workspace.
 pub fn inbox_shown(app: &App) -> bool {
     app.inbox.is_some() && bar_height(app) > 0.0 && crate::signin::workspace(app)

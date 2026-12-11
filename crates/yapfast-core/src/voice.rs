@@ -41,7 +41,7 @@ pub struct Participant {
     pub person: String,
     pub local: bool,
     pub muted: bool,
-    /// Not hearing the call. MatrixRTC doesn't share this, so in Yapfast calls
+    /// Not hearing the call. MatrixRTC doesn't share this, so in Fast Discord calls
     /// only this account's own shows.
     pub deafened: bool,
     /// Muted or deafened by a Discord server, which shows in red; `muted`
@@ -56,7 +56,7 @@ pub struct Participant {
     /// example when their client crashed. Their membership stays listed until
     /// it expires. A participant who never unmuted shows no media connection.
     pub connected: bool,
-    /// Why audio may not flow with this participant, if Yapfast can tell.
+    /// Why audio may not flow with this participant, if Fast Discord can tell.
     pub problem: Option<String>,
     /// Sharing their screen.
     pub streaming: bool,
@@ -293,7 +293,7 @@ pub struct State {
     pub quality: StreamQuality,
     pub stream_audio: StreamAudio,
     /// The application chosen for the stream's sound, by its program's
-    /// name, which outlives its windows and Yapfast: `stream_audio` is one
+    /// name, which outlives its windows and Fast Discord: `stream_audio` is one
     /// of its windows once the share menu finds one, and everything until
     /// then.
     pub stream_app: Option<String>,
@@ -462,7 +462,7 @@ pub enum Command {
     /// Stop watching the stream of the participant with this id.
     StopWatching(String),
     /// Remove memberships this device left in voice channels, for example
-    /// after Yapfast was killed. Ignored during a call.
+    /// after Fast Discord was killed. Ignored during a call.
     LeaveStale,
 }
 
@@ -472,7 +472,7 @@ pub(crate) struct Calls {
     #[cfg(feature = "matrix")]
     pub session: SessionLease,
     /// The linked Discord account, which linking or unlinking changes while
-    /// Yapfast runs.
+    /// Fast Discord runs.
     #[cfg(feature = "discord")]
     pub discord: watch::Receiver<Option<Discord>>,
 }
@@ -531,7 +531,7 @@ impl Controller {
                     Err(_) => {
                         states.send_modify(|state| {
                             state.error = Some(
-                                "Could not start voice. Restart Yapfast and try again.".into(),
+                                "Could not start voice. Restart Fast Discord and try again.".into(),
                             );
                         });
                     }
@@ -649,7 +649,7 @@ async fn worker(
 }
 
 /// glibc keeps the heap a call freed for reuse, 17-20 MiB in a fake Discord
-/// call with the microphone on, so Yapfast would stay at its size in the call.
+/// call with the microphone on, so Fast Discord would stay at its size in the call.
 /// Return it once the call has finished freeing it: its audio threads and
 /// connections close on their own after it ends, and a Discord call had freed
 /// everything 2 s after leaving. Turning a camera off frees its picture
@@ -697,11 +697,11 @@ async fn join(
         .await;
     #[cfg(not(feature = "matrix"))]
     Err(anyhow::anyhow!(
-        "This build of Yapfast has no Matrix voice."
+        "This build of Fast Discord has no Matrix voice."
     ))
 }
 
-/// The file in Yapfast's data folder that remembers the chosen devices.
+/// The file in Fast Discord's data folder that remembers the chosen devices.
 pub const DEVICES: &str = "devices.json";
 
 /// The devices, stream quality and stream audio chosen on this machine,

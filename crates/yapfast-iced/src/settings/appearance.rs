@@ -593,7 +593,7 @@ impl Settings {
                 let file = rfd::AsyncFileDialog::new()
                     .set_title("Export theme")
                     .set_file_name(file_name)
-                    .add_filter("Yapfast theme", &["json"])
+                    .add_filter("Fast Discord theme", &["json"])
                     .save_file()
                     .await?;
                 let result = std::fs::write(file.path(), text).map_err(|error| error.to_string());
@@ -744,7 +744,7 @@ fn import_dialog() -> iced::Task<Message> {
         async {
             rfd::AsyncFileDialog::new()
                 .set_title("Import theme")
-                .add_filter("Yapfast theme", &["json"])
+                .add_filter("Fast Discord theme", &["json"])
                 .pick_file()
                 .await
                 .map(|file| file.path().to_owned())
@@ -935,7 +935,7 @@ impl<'a> Page<'a> {
                 ))),
             )
             .description(
-                "Messages, names, channels and what you type use Yapfast's own font in every theme. The theme's art, colours and layout stay.",
+                "Messages, names, channels and what you type use Fast Discord's own font in every theme. The theme's art, colours and layout stay.",
             )
             .view(self.cx.look),
             switch(
@@ -1363,7 +1363,7 @@ fn preview<'a>(palette: &palette::Theme, width: f32) -> Element<'a, Message> {
 }
 
 impl<'a> Page<'a> {
-    /// Appearance's "Use the system title bar", where Yapfast can draw its
+    /// Appearance's "Use the system title bar", where Fast Discord can draw its
     /// own: the desktop's way until it's chosen.
     pub(super) fn title_bar_switch(self) -> Element<'a, Message> {
         if !crate::window_bar::offered() {
@@ -1377,7 +1377,7 @@ impl<'a> Page<'a> {
                 super::pages::Pref::SystemTitleBar(!system),
             ))),
         )
-        .description("Your desktop draws the window's title bar and buttons, as on its other windows. Off, Yapfast draws its own.")
+        .description("Your desktop draws the window's title bar and buttons, as on its other windows. Off, Fast Discord draws its own.")
         .view(self.cx.look)
     }
 }

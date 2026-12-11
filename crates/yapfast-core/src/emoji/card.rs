@@ -157,7 +157,7 @@ pub fn emoji(target: &Target, server: Option<&ChatServer>, state: &AppState) -> 
     // The server its card shows: one this account is in, and can reach. One
     // it left, or that's out of reach, shows no server at all, and says why.
     let server = server.filter(|server| !server.unavailable);
-    // Discover lists a server whose preview says so, and Yapfast keeps its
+    // Discover lists a server whose preview says so, and Fast Discord keeps its
     // own word for a Community server either way: a preview that answers
     // without the feature would otherwise take the note away from a server
     // that has it.

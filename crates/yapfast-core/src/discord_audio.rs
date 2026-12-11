@@ -2,7 +2,7 @@
 //! its own calls, so Discord voice opens the chosen microphone and speakers
 //! itself, through [`crate::audio_io`]. The microphone goes through WebRTC's
 //! echo cancellation, DeepFilterNet's noise suppression (or RNNoise's), WebRTC's
-//! gain control, Yapfast's leveling and the microphone's volume, and a gate
+//! gain control, Fast Discord's leveling and the microphone's volume, and a gate
 //! that speech opens.
 use std::{
     collections::{HashMap, VecDeque},
@@ -468,7 +468,7 @@ impl GateMeter {
                         crate::audio_io::raise_thread_priority("mic-test");
                         let mut output = crate::audio_io::Output::<i16>::open(
                             speaker.as_deref(),
-                            "Yapfast microphone test",
+                            "Fast Discord microphone test",
                             SAMPLE_RATE,
                             1,
                             Some(Duration::from_millis(30)),
@@ -707,7 +707,7 @@ pub fn speakers(
 
 /// The microphone's processing, block by block: WebRTC cancels echo and
 /// filters out rumble, the chosen suppressor takes out noise and hears
-/// speech, WebRTC controls the gain of what's left, and Yapfast levels it and
+/// speech, WebRTC controls the gain of what's left, and Fast Discord levels it and
 /// sets its volume. The gate decides what's sent.
 struct Processing {
     echo: AudioProcessingModule,

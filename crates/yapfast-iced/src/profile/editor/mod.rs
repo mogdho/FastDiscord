@@ -262,7 +262,7 @@ fn picked_url(kind: ProfilePicture, edits: u32) -> String {
     format!("picked:{kind}:{edits}")
 }
 
-/// A server's Discord id, from Yapfast's id for it.
+/// A server's Discord id, from Fast Discord's id for it.
 fn server_id(id: &str) -> &str {
     id.rsplit(':').next().unwrap_or(id)
 }

@@ -1,4 +1,4 @@
-//! Yapfast's front end, in iced 0.14 (docs/client/README.md). The root
+//! Fast Discord's front end, in iced 0.14 (docs/client/README.md). The root
 //! crate's `desktop` feature builds it into the executable, and `main.rs`
 //! hands it the backend's runtime and the data directory.
 //!
@@ -195,10 +195,10 @@ pub enum Exit {
     Closed,
     /// An update was downloaded and checked; `main` finishes it.
     Update,
-    /// Restart Yapfast, in Settings for the GPU setting or in the tray:
-    /// `main` starts Yapfast again, which follows the setting.
+    /// Restart Fast Discord, in Settings for the GPU setting or in the tray:
+    /// `main` starts Fast Discord again, which follows the setting.
     Restart,
-    /// The GPU failed to start, for this reason: `main` starts Yapfast
+    /// The GPU failed to start, for this reason: `main` starts Fast Discord
     /// again on the CPU, which tells of it.
     UseSoftware(String),
 }
@@ -225,7 +225,7 @@ pub(crate) const TWEMOJI: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/twem
 /// The window's size when the private test display doesn't set one.
 const SIZE: (u32, u32) = (1120, 760);
 
-/// Opens the window, or starts in the tray, and runs until Yapfast quits.
+/// Opens the window, or starts in the tray, and runs until Fast Discord quits.
 pub fn run(
     runtime: Arc<BackgroundRuntime>,
     root: PathBuf,
@@ -301,7 +301,7 @@ pub fn run(
         .theme(|app: &App, _| app.theme())
         .scale_factor(App::scale_factor)
         .run();
-    // What the window changed last is written before Yapfast ends.
+    // What the window changed last is written before Fast Discord ends.
     layout::flush_all();
     match ran {
         Ok(()) => {}

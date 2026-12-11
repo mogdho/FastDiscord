@@ -1,4 +1,4 @@
-//! The parts of Discord's gateway payloads Yapfast reads. User accounts get a
+//! The parts of Discord's gateway payloads Fast Discord reads. User accounts get a
 //! different shape from bots, and capability bits change it further, so read
 //! fields defensively.
 
@@ -148,7 +148,7 @@ pub struct Server {
     /// Text and announcement channels, in Discord's order.
     pub text_channels: Vec<Channel>,
     pub voice_channels: Vec<Channel>,
-    /// The threads Yapfast knows of in its text and announcement channels,
+    /// The threads Fast Discord knows of in its text and announcement channels,
     /// the newest first: those this account joined that are still active,
     /// which Discord sends, and others it opened. Each has
     /// [`Channel::thread`], and its channel for [`Channel::parent`].
@@ -447,8 +447,8 @@ pub struct Thread {
     pub tags: Vec<String>,
     #[serde(default)]
     pub pinned: bool,
-    /// Its newest message, as a list of threads shows it, while Yapfast knows
-    /// it: Discord sends it with a server's active threads, and Yapfast follows
+    /// Its newest message, as a list of threads shows it, while Fast Discord knows
+    /// it: Discord sends it with a server's active threads, and Fast Discord follows
     /// the messages that come after.
     #[serde(skip)]
     pub recent: Option<Arc<Recent>>,
@@ -465,11 +465,11 @@ pub struct Recent {
     pub content: String,
 }
 
-/// How much of a thread's newest message Yapfast keeps: more than a list's
+/// How much of a thread's newest message Fast Discord keeps: more than a list's
 /// row shows on one line.
 pub const RECENT_TEXT: usize = 200;
 
-/// How many of a thread's members Yapfast keeps, as a list of threads shows
+/// How many of a thread's members Fast Discord keeps, as a list of threads shows
 /// their avatars.
 pub const MEMBER_PREVIEW: usize = 3;
 
@@ -1455,8 +1455,8 @@ pub fn own_account(ready: &Value) -> Option<OwnAccount> {
 }
 
 /// The login Discord refreshed this one to, which takes the place of the
-/// one Yapfast identified with from now on. The web client's capabilities,
-/// which Yapfast sends, ask for it.
+/// one Fast Discord identified with from now on. The web client's capabilities,
+/// which Fast Discord sends, ask for it.
 pub fn auth_token(ready: &Value) -> Option<&str> {
     ready["auth_token"]
         .as_str()

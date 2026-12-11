@@ -339,7 +339,7 @@ fn prepare_picture(generation: u64, path: PathBuf) -> Task<Message> {
         async move {
             tokio::task::spawn_blocking(move || {
                 let bytes = std::fs::read(path)
-                    .map_err(|_| "That file isn't a picture Yapfast can use".to_owned())?;
+                    .map_err(|_| "That file isn't a picture Fast Discord can use".to_owned())?;
                 PictureArrival::prepare(&bytes)
             })
             .await
@@ -1471,7 +1471,7 @@ impl<'a> Page<'a> {
                 self.creator_preview(creator, width),
                 form::note(
                     theme,
-                    "Yapfast itself wears the theme while you make it, behind these settings.",
+                    "Fast Discord itself wears the theme while you make it, behind these settings.",
                 ),
             ];
             if let Some((note, moved)) = creator.readable() {
@@ -1665,7 +1665,7 @@ impl<'a> Page<'a> {
         .into()
     }
 
-    /// A small Yapfast window in the theme being made: its servers, the
+    /// A small Fast Discord window in the theme being made: its servers, the
     /// channels and a conversation in the chosen message style, in the
     /// colours, corners, fonts and glass the window shows now.
     fn creator_preview(self, creator: &'a Creator, width: f32) -> Element<'a, Message> {
@@ -2073,7 +2073,8 @@ impl<'a> Page<'a> {
                 "OR FROM A PICTURE",
                 picture_controls,
                 bad.is_none().then(|| {
-                    "The picture goes behind Yapfast, and its colours become the theme's.".into()
+                    "The picture goes behind Fast Discord, and its colours become the theme's."
+                        .into()
                 }),
             ),
         ]
@@ -2550,7 +2551,7 @@ impl<'a> Page<'a> {
         .spacing(8);
         let corners_word = match spec.corners {
             0 => "Square",
-            50 => "Yapfast's own",
+            50 => "Fast Discord's own",
             100 => "Round",
             under if under < 50 => "Sharper",
             _ => "Rounder",

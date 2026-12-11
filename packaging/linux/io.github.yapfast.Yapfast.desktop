@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Yapfast
+Name=Fast Discord
 GenericName=Chat
 Comment=Chat and voice for Matrix and Discord
-Exec=yapfast --open-link %u
+Exec=fast-discord --open-link %u
 Icon=io.github.yapfast.Yapfast
 Terminal=false
 Categories=Network;InstantMessaging;Chat;

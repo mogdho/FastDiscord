@@ -1,4 +1,4 @@
-//! About: the build, its updates and Yapfast's links.
+//! About: the build, its updates and Fast Discord's links.
 
 use iced::{
     Element,

@@ -16,7 +16,8 @@ import tempfile
 from release_package import ROOT, dependency_notices, digest, names_home, source_snapshot, zip_directory
 
 TARGET = "x86_64-pc-windows-msvc"
-# Inno Setup's compiler, run under Wine; installed once into its own prefix.
+# Inno Setup's compiler, run under Wine or on Windows; installed once into its
+# own folder.
 INNO_SETUP_VERSION = "7.1.0"
 INNO_SETUP_URL = ("https://github.com/jrsoftware/issrc/releases/download/is-7_1_0/"
                   f"innosetup-{INNO_SETUP_VERSION}-x64.exe")
@@ -37,12 +38,9 @@ def wine_environment(prefix):
     return environment
 
 
-def inno_setup():
-    """The Wine prefix holding Inno Setup, installed there on first use."""
-    prefix = ROOT / ".local/windows/inno-setup" / INNO_SETUP_VERSION
-    if (prefix / "drive_c/InnoSetup/ISCC.exe").is_file():
-        return prefix
-    installer = prefix.parent / f"innosetup-{INNO_SETUP_VERSION}-x64.exe"
+def inno_setup_installer(folder):
+    """Inno Setup's own installer in folder, downloaded and checked."""
+    installer = folder / f"innosetup-{INNO_SETUP_VERSION}-x64.exe"
     if not installer.is_file() or digest(installer) != INNO_SETUP_SHA256:
         installer.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["curl", "--fail", "--location", "--silent", "--show-error",
@@ -50,6 +48,28 @@ def inno_setup():
         if digest(installer) != INNO_SETUP_SHA256:
             installer.unlink()
             raise SystemExit(f"{INNO_SETUP_URL} doesn't match its pinned SHA-256")
+    return installer
+
+
+def native_inno_setup():
+    """Inno Setup's compiler on Windows, in a portable copy inside .local:
+    nothing is installed on the computer or written to its registry."""
+    folder = ROOT / ".local/windows/inno-setup" / f"{INNO_SETUP_VERSION}-native"
+    compiler = folder / "ISCC.exe"
+    if not compiler.is_file():
+        subprocess.run([str(inno_setup_installer(folder.parent)), "/PORTABLE=1", "/VERYSILENT", "/SUPPRESSMSGBOXES",
+                        "/CURRENTUSER", "/NORESTART", "/NOICONS", f"/DIR={folder}"], check=True, timeout=600)
+        if not compiler.is_file():
+            raise SystemExit(f"Inno Setup didn't install into {folder}")
+    return compiler
+
+
+def inno_setup():
+    """The Wine prefix holding Inno Setup, installed there on first use."""
+    prefix = ROOT / ".local/windows/inno-setup" / INNO_SETUP_VERSION
+    if (prefix / "drive_c/InnoSetup/ISCC.exe").is_file():
+        return prefix
+    installer = inno_setup_installer(prefix.parent)
     # Its installer opens windows even when silent, so it gets a private X server.
     environment = dict(os.environ, WINEPREFIX=str(prefix), WINEDEBUG="-all")
     environment.pop("WAYLAND_DISPLAY", None)
@@ -64,12 +84,18 @@ def inno_setup():
 
 def compile_installer(package, version, flavour, output):
     """Compiles packaging/windows/yapfast.iss over the ZIP's files."""
-    prefix = inno_setup()
-    environment = wine_environment(prefix)
+    if os.name == "nt":
+        environment = None
+        command = [str(native_inno_setup())]
+        windows_path = str
+    else:
+        prefix = inno_setup()
+        environment = wine_environment(prefix)
+        command = ["wine", "C:\\InnoSetup\\ISCC.exe"]
 
-    def windows_path(path):
-        return subprocess.check_output(["winepath", "-w", str(path)], env=environment, text=True,
-                                       timeout=60).strip()
+        def windows_path(path):
+            return subprocess.check_output(["winepath", "-w", str(path)], env=environment, text=True,
+                                           timeout=60).strip()
 
     # The file's version resource takes only numbers, without a nightly's suffix.
     definitions = [f"/DAppVersion={version}", f"/DVersionNumber={version.split('-')[0]}",
@@ -79,16 +105,17 @@ def compile_installer(package, version, flavour, output):
     license_path = ROOT / "LICENSE"
     if license_path.is_file():
         definitions.append(f"/DLicenseFile={windows_path(license_path)}")
-    subprocess.run(["wine", "C:\\InnoSetup\\ISCC.exe", "/Q", *definitions,
+    subprocess.run([*command, "/Q", *definitions,
                     f"/O{windows_path(output)}", windows_path(ROOT / "packaging/windows/yapfast.iss")],
                    env=environment, check=True, timeout=1800)
-    subprocess.run(["wineserver", "-w"], env=environment, check=True, timeout=120)
-    return output / f"Yapfast-{version}{FLAVOURS[flavour]['suffix']}-windows-x64-setup.exe"
+    if os.name != "nt":
+        subprocess.run(["wineserver", "-w"], env=environment, check=True, timeout=120)
+    return output / f"Fast-Discord-{version}{FLAVOURS[flavour]['suffix']}-windows-x64-setup.exe"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exe", type=Path, default=ROOT / "target" / TARGET / "release/yapfast.exe")
+    parser.add_argument("--exe", type=Path, default=ROOT / "target" / TARGET / "release/fast-discord.exe")
     parser.add_argument("--flavour", choices=FLAVOURS, default="discord",
                         help="the features the executable was built with (default: discord)")
     parser.add_argument("--output", type=Path, help="default: target/dist/FLAVOUR")
@@ -104,7 +131,7 @@ def main():
                        # The installer's script doesn't go into the executable.
                        if path.is_file() and path.suffix != ".iss")
     if executable.stat().st_mtime < newest_input:
-        raise SystemExit("Windows executable predates the current source; run scripts/build-windows first")
+        raise SystemExit("Windows executable predates the current source; build it again first")
     with executable.open("rb") as stream:
         header = stream.read(64)
         if header[:2] != b"MZ":
@@ -138,25 +165,25 @@ def main():
 
         package = temporary / f"{base}-windows-x64"
         package.mkdir()
-        shutil.copy2(executable, package / "yapfast.exe")
+        shutil.copy2(executable, package / "fast-discord.exe")
         shutil.copy2(ROOT / "LICENSE", package / "LICENSE.txt")
         # The source snapshot goes beside the packages, on the release page,
         # rather than into every install; SOURCE.txt says where.
-        source_url = f"https://github.com/yapfast/yapfast/releases/tag/v{version}{flavour['suffix']}"
         (package / "SOURCE.txt").write_text(
-            f"The source code of this build of Yapfast {version}"
+            f"The source code of this build of Fast Discord {version}"
             + (", with the exact source of\nthe libraries it includes under the AGPL," if rtc else "")
-            + " is published with it:\n\n"
-            f"  {source_url}\n  {source_path.name}, SHA-256 in BUILD.json\n\n"
-            "and in the repository, https://github.com/yapfast/yapfast. The licenses folder\n"
-            "holds every dependency's own license and notices.\n",
+            + " is published beside it:\n\n"
+            f"  {source_path.name}, SHA-256 in BUILD.json\n\n"
+            "Fast Discord is a modified version of Yapfast, whose own source code is at\n"
+            "https://github.com/yapfast/yapfast. The licenses folder holds every\n"
+            "dependency's own license and notices.\n",
             encoding="utf-8", newline="\r\n",
         )
         if args.flavour == "discord":
             first_steps = (
-                "3. Link your Discord account: Yapfast shows a QR code, which Discord on\n"
+                "3. Link your Discord account: Fast Discord shows a QR code, which Discord on\n"
                 "   your phone scans (Settings, Scan QR Code). Discord doesn't allow apps\n"
-                "   like Yapfast on personal accounts; linking puts your account at some\n"
+                "   like Fast Discord on personal accounts; linking puts your account at some\n"
                 "   risk of being suspended.\n"
                 "4. Open a channel, or a voice channel to talk.\n\n"
                 "No account or saved session is included.\n"
@@ -172,35 +199,35 @@ def main():
             secrets = "password or recovery key"
         edition = f" ({flavour['edition']})" if flavour["edition"] else ""
         renderer_note = (
-            "Yapfast draws on the processor unless Settings > Advanced > Render with\n"
-            "the GPU is on. If the GPU cannot start, Yapfast restarts on the processor\n"
-            "and turns the setting off. run-yapfast.cmd --renderer software or\n"
+            "Fast Discord draws on the processor unless Settings > Advanced > Render with\n"
+            "the GPU is on. If the GPU cannot start, Fast Discord restarts on the processor\n"
+            "and turns the setting off. run-fast-discord.cmd --renderer software or\n"
             "--renderer gpu picks one for one start.\n\n"
         )
         (package / "README.txt").write_text(
-            f"Yapfast{edition} for 64-bit Windows 10/11\n\n"
+            f"Fast Discord{edition} for 64-bit Windows 10/11\n\n"
             "1. Extract the entire ZIP to a folder.\n"
-            "2. Double-click yapfast.exe.\n"
+            "2. Double-click fast-discord.exe.\n"
             + first_steps +
             "No Rust, Visual Studio, or separate app installation is required.\n"
-            "Yapfast writes diagnostics to yapfast.log in its data folder,\n"
-            "%LOCALAPPDATA%\\Yapfast\\Yapfast\\data, or to the console run-yapfast.cmd opens.\n"
+            "Fast Discord writes diagnostics to yapfast.log in its data folder,\n"
+            "%LOCALAPPDATA%\\Yapfast\\Yapfast\\data, or to the console run-fast-discord.cmd opens.\n"
             "Windows stores session secrets in Credential Manager and app data\n"
             "under your Windows user profile. Keep the first verified session.\n\n"
             "Voice: select a voice channel and Join voice; the gear chooses devices.\n"
             "Use headphones for the first two-machine audio test.\n"
             "If anything fails, record the error text, Windows version, GPU and\n"
             f"audio device model. Never send your {secrets} in logs.\n\n"
-            "If Yapfast closes immediately, run run-yapfast.cmd to keep its error visible.\n\n"
+            "If Fast Discord closes immediately, run run-fast-discord.cmd to keep its error visible.\n\n"
             + renderer_note +
-            "Yapfast is free software under the GNU General Public License, version 3\n"
+            "Fast Discord is free software under the GNU General Public License, version 3\n"
             "or later, in LICENSE.txt. Dependency notices and original licenses are\n"
             "included; SOURCE.txt says where this build's source code is published.\n",
             encoding="utf-8",
         )
-        (package / "run-yapfast.cmd").write_text(
-            '@echo off\ncd /d "%~dp0"\nyapfast.exe %*\n'
-            'if errorlevel 1 (\n  echo Yapfast exited with an error.\n  pause\n)\n',
+        (package / "run-fast-discord.cmd").write_text(
+            '@echo off\ncd /d "%~dp0"\nfast-discord.exe %*\n'
+            'if errorlevel 1 (\n  echo Fast Discord exited with an error.\n  pause\n)\n',
             encoding="utf-8", newline="\r\n",
         )
         dependencies = dependency_notices(metadata, package, package / "licenses",
@@ -210,7 +237,8 @@ def main():
             "version": version, "flavour": args.flavour, "target": TARGET,
             "cargo_features": " ".join(flavour["features"]) or "default",
             "rustc": subprocess.check_output(["rustc", "--version"], text=True, timeout=10).strip(),
-            "cargo_xwin": subprocess.check_output(["cargo", "xwin", "--version"], text=True, timeout=10).strip(),
+            "cargo_xwin": None if os.name == "nt" else subprocess.check_output(
+                ["cargo", "xwin", "--version"], text=True, timeout=10).strip(),
             "ui_framework": "iced 0.14, with the patches in vendor/iced_wgpu and vendor/iced_tiny_skia",
             "renderer_default": "tiny-skia",
             "renderers": "tiny-skia, wgpu (Settings: Render with the GPU)",

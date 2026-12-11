@@ -1,5 +1,5 @@
-//! Yapfast's own sound on this machine, outside LiveKit's calls: Discord voice,
-//! the input meter, ringing, Yapfast's sounds, and a stream's or a video's sound.
+//! Fast Discord's own sound on this machine, outside LiveKit's calls: Discord voice,
+//! the input meter, ringing, Fast Discord's sounds, and a stream's or a video's sound.
 //! A device is named by its id from [`crate::voice::State`], as LiveKit lists
 //! it, and `None` is the system's default. Streams block on the caller's own
 //! thread: [`Input::read`] waits for the microphone, and [`Output::write`] for
@@ -270,7 +270,7 @@ fn bytes_mut<S: Sample>(samples: &mut [S]) -> &mut [u8] {
     unsafe { std::slice::from_raw_parts_mut(samples.as_mut_ptr().cast(), size_of_val(samples)) }
 }
 
-/// Speakers Yapfast plays to, until dropped.
+/// Speakers Fast Discord plays to, until dropped.
 pub struct Output<S: Sample> {
     stream: OutputStream,
     _samples: PhantomData<S>,
@@ -373,7 +373,7 @@ impl<S: Sample> Output<S> {
     }
 }
 
-/// A microphone Yapfast records, until dropped.
+/// A microphone Fast Discord records, until dropped.
 pub struct Input<S: Sample> {
     stream: InputStream,
     _samples: PhantomData<S>,
@@ -439,11 +439,11 @@ pub enum Heard<'a> {
 }
 
 /// Hears what every other application plays, at [`RATE`] in stereo, on a
-/// thread of its own until `stop`. Yapfast's own processes are left out, and
+/// thread of its own until `stop`. Fast Discord's own processes are left out, and
 /// nothing else is: on Linux each application comes on its own, and those
 /// whose name or program `skip` picks are left out too, so another Discord
 /// client's call is; Windows mixes them all into one stream and can leave out
-/// only Yapfast's processes, so its call is shared.
+/// only Fast Discord's processes, so its call is shared.
 /// Returns once it hears, or with why it can't.
 #[cfg(feature = "discord")]
 pub fn others(
@@ -452,7 +452,7 @@ pub fn others(
     stop: Arc<AtomicBool>,
 ) -> Result<JoinHandle<()>> {
     if !devices() {
-        anyhow::bail!("Yapfast hears no other applications in tests");
+        anyhow::bail!("Fast Discord hears no other applications in tests");
     }
     platform::others(skip, Box::new(heard), stop)
 }

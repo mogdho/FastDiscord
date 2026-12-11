@@ -1,4 +1,4 @@
-//! Whether someone is using Yapfast, judged as Discord's web client judges
+//! Whether someone is using Fast Discord, judged as Discord's web client judges
 //! it: a key, a click or the wheel in the window counts, a passing pointer
 //! doesn't. Once nobody has for [`QUIET`], Discord hears since when
 //! (`Action::Inactive`, with Settings' Show idle), and goes AFK and then
@@ -20,7 +20,7 @@ use yapfast_core::application::Action;
 
 use crate::app::{App, Message};
 
-/// How long without input before Yapfast tells Discord. Discord's shortest
+/// How long without input before Fast Discord tells Discord. Discord's shortest
 /// AFK timeout that matters is a minute; its timeouts count from the last
 /// input, not from this.
 pub const QUIET: Duration = Duration::from_secs(15);
@@ -36,7 +36,7 @@ pub enum Event {
     Used,
 }
 
-/// Whether Discord heard nobody is using Yapfast.
+/// Whether Discord heard nobody is using Fast Discord.
 #[derive(Default)]
 pub struct Away {
     pub inactive: bool,
@@ -61,7 +61,7 @@ fn is_use(event: &iced::Event) -> bool {
     )
 }
 
-/// Watches for nobody using Yapfast, from now.
+/// Watches for nobody using Fast Discord, from now.
 pub fn watch_away() -> Task<Message> {
     LAST_USE.store(now(), Ordering::Relaxed);
     crate::after(QUIET, Message::Away(Event::Check))

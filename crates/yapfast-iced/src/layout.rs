@@ -282,7 +282,7 @@ pub struct Prefs {
     pub notification_text: Option<bool>,
     pub flash_taskbar: Option<bool>,
     /// Advanced: rendering with the GPU from the next start, closing to the
-    /// tray, starting another Yapfast rather than showing this one.
+    /// tray, starting another Fast Discord rather than showing this one.
     pub gpu_rendering: bool,
     pub close_to_tray: Option<bool>,
     pub multiple_windows: bool,
@@ -332,7 +332,7 @@ pub fn active_blocked(blocked: &[BlockedGame]) -> Vec<String> {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Animate {
-    /// While Yapfast's window has the focus, as in Discord.
+    /// While Fast Discord's window has the focus, as in Discord.
     #[default]
     Focused,
     Always,
@@ -340,7 +340,7 @@ pub enum Animate {
 }
 
 /// The text sizes in chat Accessibility offers, in pixels, as Discord's
-/// `FONT_SIZES`; 15 is Yapfast's default, where Discord's is 16.
+/// `FONT_SIZES`; 15 is Fast Discord's default, where Discord's is 16.
 pub const TEXT_SIZES: [u8; 7] = [12, 14, 15, 16, 18, 20, 24];
 pub const DEFAULT_TEXT_SIZE: u8 = 15;
 
@@ -527,7 +527,7 @@ pub struct Voice {
     pub soundboard_muted_people: BTreeSet<String>,
     /// Encoding a shared screen on the GPU; on unless turned off.
     pub gpu_encoding: Option<bool>,
-    /// Yapfast's sounds: their instrument, how loud as a slider's
+    /// Fast Discord's sounds: their instrument, how loud as a slider's
     /// percentage, and each one's own volume while adjusted.
     pub sound_set: yapfast_core::sounds::SoundSet,
     pub sound_volume: Option<u8>,
@@ -593,7 +593,7 @@ impl Voice {
         yapfast_core::volume::set_speakers(gain(self.speaker_volume));
     }
 
-    /// How loud one of Yapfast's sounds plays, as a gain.
+    /// How loud one of Fast Discord's sounds plays, as a gain.
     pub fn sound_gain(&self, sound: yapfast_core::sounds::Sound) -> f32 {
         use yapfast_core::sounds::gain;
         let each = self

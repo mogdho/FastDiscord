@@ -7,8 +7,8 @@
 //! the values the interface applies, each already checked against its range,
 //! so applying a theme never has to judge a value.
 //!
-//! Names Yapfast doesn't know are ignored and listed in [`Package::notes`], so
-//! a theme written for a later Yapfast opens in this one without the parts it
+//! Names Fast Discord doesn't know are ignored and listed in [`Package::notes`], so
+//! a theme written for a later Fast Discord opens in this one without the parts it
 //! can't draw.
 
 use std::collections::BTreeMap;
@@ -504,7 +504,7 @@ impl Transition {
     }
 }
 
-/// Where a declared animation plays. Each is one place Yapfast draws, with
+/// Where a declared animation plays. Each is one place Fast Discord draws, with
 /// the properties it lets move.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Slot {
@@ -907,7 +907,7 @@ pub struct Motion {
     /// `quick` when left out.
     pub hover_in: Option<f32>,
     pub hover_out: Option<f32>,
-    /// What the theme's motion does while Yapfast shows but another window
+    /// What the theme's motion does while Fast Discord shows but another window
     /// has the focus; `slow` when left out.
     pub unfocused: Option<Unfocused>,
 }
@@ -1111,7 +1111,7 @@ pub struct Package {
     pub light: Option<Value>,
     /// The layers every variant shares.
     shared: Value,
-    /// What Yapfast ignored, each as a sentence for the theme's page.
+    /// What Fast Discord ignored, each as a sentence for the theme's page.
     pub notes: Vec<String>,
     /// What the person can switch, choose or slide in it:
     /// [`super::options`]. A theme with ransom names offers one more,
@@ -1157,7 +1157,7 @@ const LAYER_KEYS: [&str; 13] = [
     "icons",
 ];
 
-/// A layer older themes may carry that Yapfast no longer draws: custom
+/// A layer older themes may carry that Fast Discord no longer draws: custom
 /// mouse cursors. It's noted, not refused, so those themes still install.
 const RETIRED_KEYS: [&str; 1] = ["cursors"];
 
@@ -1165,7 +1165,7 @@ const RETIRED_KEYS: [&str; 1] = ["cursors"];
 /// `variants.dark.cursors`).
 fn retired_note(place: &str) -> String {
     format!(
-        "\"{place}\": Yapfast doesn't use custom cursors; the system's cursor shows, and the theme's cursor files aren't installed"
+        "\"{place}\": Fast Discord doesn't use custom cursors; the system's cursor shows, and the theme's cursor files aren't installed"
     )
 }
 
@@ -1209,7 +1209,7 @@ pub const MAX_PREVIEWS: usize = 6;
 pub const MAX_ANIMATIONS: usize = 16;
 
 impl Package {
-    /// Reads `theme.json`'s text. Names Yapfast doesn't know are noted rather
+    /// Reads `theme.json`'s text. Names Fast Discord doesn't know are noted rather
     /// than refused; a value of the wrong kind or out of its range is refused
     /// with the place it's at.
     pub fn parse(text: &str) -> Result<Self, Error> {
@@ -1224,7 +1224,7 @@ impl Package {
             .and_then(Value::as_u64)
             .ok_or_else(|| Error(format!("{MANIFEST} needs \"theme_api\": {THEME_API}")))?;
         if api != u64::from(THEME_API) {
-            bail!("this theme is for theme API {api}, and this Yapfast reads {THEME_API}");
+            bail!("this theme is for theme API {api}, and this Fast Discord reads {THEME_API}");
         }
         let id = string(top, "id")?.ok_or_else(|| Error("it needs an \"id\"".into()))?;
         check_id(&id)?;
@@ -1280,7 +1280,7 @@ impl Package {
                 notes.push(retired_note(key));
             } else if !TOP_KEYS.contains(&key.as_str()) && !LAYER_KEYS.contains(&key.as_str()) {
                 notes.push(format!(
-                    "\"{key}\" isn't something this Yapfast reads; ignored"
+                    "\"{key}\" isn't something this Fast Discord reads; ignored"
                 ));
             }
         }
@@ -1321,7 +1321,7 @@ impl Package {
                 });
                 if retired {
                     notes.push(format!(
-                        "\"sets.{name}\": its cursor changes are ignored; Yapfast doesn't use custom cursors"
+                        "\"sets.{name}\": its cursor changes are ignored; Fast Discord doesn't use custom cursors"
                     ));
                 }
             }
@@ -1364,7 +1364,7 @@ impl Package {
         // Every variant is resolved once here, so a value out of its range is
         // refused when the theme is read, not when someone switches modes.
         let mut notes = Vec::new();
-        // Yapfast's own options, which a theme doesn't declare: ransom names
+        // Fast Discord's own options, which a theme doesn't declare: ransom names
         // when it cuts them, its sounds' volume when it ships sounds, light
         // or dark when it ships both. One the theme declares under the same
         // id stands instead.
@@ -1392,7 +1392,7 @@ impl Package {
                 package.notes.push(note);
             }
         }
-        // Notes quote the theme's own names: shown as Yapfast's words only
+        // Notes quote the theme's own names: shown as Fast Discord's words only
         // once they're on one line and short.
         for note in &mut package.notes {
             *note = super::shown(note);
@@ -1440,7 +1440,7 @@ impl Package {
     }
 
     /// [`Self::resolve_with`], also giving what it ignored: `theme check`
-    /// refuses an option whose fields this Yapfast doesn't read.
+    /// refuses an option whose fields this Fast Discord doesn't read.
     pub fn resolve_with_notes(
         &self,
         mode: Mode,
@@ -1493,7 +1493,7 @@ impl Package {
                 notes.push(retired_note(&at(key)));
             } else if key != "base" && !LAYER_KEYS.contains(&key.as_str()) {
                 notes.push(format!(
-                    "\"{}\" isn't something this Yapfast reads; ignored",
+                    "\"{}\" isn't something this Fast Discord reads; ignored",
                     at(key)
                 ));
             }
@@ -1667,7 +1667,7 @@ pub fn export(name: &str, author: &str, base: &str, dark: bool, colours: &[(&str
         "id": format!("local.{}", slug(name)),
         "name": name,
         "version": "1.0.0",
-        "description": format!("{name}, a colour theme made in Yapfast."),
+        "description": format!("{name}, a colour theme made in Fast Discord."),
         "authors": if author.is_empty() { Vec::new() } else { vec![author] },
         "license": "CC0-1.0",
         "source": "",
@@ -1974,7 +1974,7 @@ pub fn relative(text: &str, field: &str) -> Result<PathBuf, Error> {
         .collect())
 }
 
-/// Why a file or folder name can't be written on every system Yapfast runs
+/// Why a file or folder name can't be written on every system Fast Discord runs
 /// on, if it can't: Windows refuses some characters, its device names and a
 /// name that ends in a dot or a space.
 fn unportable(name: &str) -> Option<&'static str> {
@@ -2096,7 +2096,7 @@ pub(crate) fn paint_at(value: &Value, place: &str) -> Result<Paint, Error> {
     if text.trim_start().starts_with("linear(") {
         parse_linear(text).ok_or_else(|| {
             Error(format!(
-                "\"{place}\" isn't a gradient Yapfast reads: write linear(135deg, #ff71ce, #01cdfe)"
+                "\"{place}\" isn't a gradient Fast Discord reads: write linear(135deg, #ff71ce, #01cdfe)"
             ))
         })
     } else {
@@ -2118,13 +2118,13 @@ fn read_colours(
             .find(|token| token == name)
         else {
             notes.push(format!(
-                "\"{place}.{name}\" isn't a colour Yapfast has; ignored"
+                "\"{place}.{name}\" isn't a colour Fast Discord has; ignored"
             ));
             continue;
         };
         if LOCKED_COLOURS.contains(&token) {
             notes.push(format!(
-                "\"{place}.{name}\" can't be set: warnings and destructive actions keep Yapfast's own red"
+                "\"{place}.{name}\" can't be set: warnings and destructive actions keep Fast Discord's own red"
             ));
             continue;
         }
@@ -2140,7 +2140,7 @@ fn read_colours(
             }
             parse_linear(text).ok_or_else(|| {
                 Error(format!(
-                    "\"{place}.{name}\" isn't a gradient Yapfast reads: write linear(135deg, #ff71ce, #01cdfe)"
+                    "\"{place}.{name}\" isn't a gradient Fast Discord reads: write linear(135deg, #ff71ce, #01cdfe)"
                 ))
             })?
         } else {
@@ -2198,7 +2198,7 @@ fn read_shapes(
         }
         let Some(surface) = Surface::named(name) else {
             notes.push(format!(
-                "\"{place}.{name}\" isn't a surface Yapfast has; ignored"
+                "\"{place}.{name}\" isn't a surface Fast Discord has; ignored"
             ));
             continue;
         };
@@ -2282,7 +2282,7 @@ fn read_paint(value: &Value, here: &str) -> Result<Paint, Error> {
     if text.trim_start().starts_with("linear(") {
         return parse_linear(text).ok_or_else(|| {
             Error(format!(
-                "\"{here}\" isn't a gradient Yapfast reads: write linear(135deg, #ff71ce, #01cdfe)"
+                "\"{here}\" isn't a gradient Fast Discord reads: write linear(135deg, #ff71ce, #01cdfe)"
             ))
         });
     }
@@ -2365,7 +2365,7 @@ fn read_types(
     for (name, written) in object(value, place)? {
         let Some(role) = Role::named(name) else {
             notes.push(format!(
-                "\"{place}.{name}\" isn't a kind of text Yapfast has; ignored"
+                "\"{place}.{name}\" isn't a kind of text Fast Discord has; ignored"
             ));
             continue;
         };
@@ -2446,7 +2446,9 @@ fn read_spacing(
         }
         let here = format!("{place}.{key}");
         let Some(&(_, low, high)) = Spacing::FIELDS.iter().find(|(name, ..)| name == key) else {
-            notes.push(format!("\"{here}\" isn't a spacing Yapfast has; ignored"));
+            notes.push(format!(
+                "\"{here}\" isn't a spacing Fast Discord has; ignored"
+            ));
             continue;
         };
         let number = number(value, &here, (low, high))?;
@@ -2585,13 +2587,15 @@ fn read_animations(
         let slot_name = fields.get("slot").and_then(Value::as_str).unwrap_or("");
         let Some(slot) = Slot::named(slot_name) else {
             notes.push(format!(
-                "\"{at}.slot\" is \"{slot_name}\", which isn't a slot Yapfast has; that animation is left out"
+                "\"{at}.slot\" is \"{slot_name}\", which isn't a slot Fast Discord has; that animation is left out"
             ));
             continue;
         };
         let property_name = fields.get("property").and_then(Value::as_str).unwrap_or("");
         let Some(property) = Property::named(property_name) else {
-            bail!("\"{at}.property\" is \"{property_name}\", which isn't one Yapfast animates");
+            bail!(
+                "\"{at}.property\" is \"{property_name}\", which isn't one Fast Discord animates"
+            );
         };
         if !slot.properties().contains(&property) {
             let names: Vec<&str> = slot
@@ -2699,7 +2703,9 @@ fn read_effects(
     for (name, written) in object(value, place)? {
         let here = format!("{place}.{name}");
         let Some(slot) = TextSlot::named(name) else {
-            notes.push(format!("\"{here}\" isn't a text slot Yapfast has; ignored"));
+            notes.push(format!(
+                "\"{here}\" isn't a text slot Fast Discord has; ignored"
+            ));
             continue;
         };
         let (effect_name, duration) = match written {
@@ -2733,7 +2739,7 @@ fn read_effects(
 }
 
 /// Parts aren't drawn yet: each declared part gets a note saying the stock
-/// part shows, and why, so its author knows it's waiting on Yapfast and not
+/// part shows, and why, so its author knows it's waiting on Fast Discord and not
 /// broken.
 fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
     let Some(parts) = parts.as_object() else {
@@ -2743,7 +2749,7 @@ fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
     for (name, part) in parts {
         if !PARTS.contains(&name.as_str()) {
             notes.push(format!(
-                "\"parts.{name}\" isn't a part Yapfast has; ignored"
+                "\"parts.{name}\" isn't a part Fast Discord has; ignored"
             ));
             continue;
         }
@@ -2756,7 +2762,9 @@ fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
             Some((major.parse::<u32>().ok()?, minor.parse::<u32>().ok()?))
         });
         let note = match (offered, wanted) {
-            (None, _) => format!("\"parts.{name}\" needs a later Yapfast; the stock {name} shows"),
+            (None, _) => {
+                format!("\"parts.{name}\" needs a later Fast Discord; the stock {name} shows")
+            }
             (Some(_), None) => {
                 format!("\"parts.{name}.contract\" is written as 1.0; the stock {name} shows")
             }
@@ -2765,7 +2773,7 @@ fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
             {
                 format!(
                     "\"parts.{name}\" is built for contract {wanted_major}.{wanted_minor}, and this \
-                     Yapfast offers {major}.{minor}; the stock {name} shows"
+                     Fast Discord offers {major}.{minor}; the stock {name} shows"
                 )
             }
             (Some(_), Some(_)) => continue,
@@ -2958,7 +2966,7 @@ mod tests {
         let notes = package.notes.join("\n");
         for expected in [
             "\"haptics\"",
-            "parts.message-row\" needs a later Yapfast",
+            "parts.message-row\" needs a later Fast Discord",
             "parts.whole-window",
             "sparkle",
             "danger\" can't be set",
@@ -3120,7 +3128,7 @@ mod tests {
         assert_eq!(resolved.paint("chat"), Some(&Paint::Colour(0xff2a_1a3a)));
         assert!(
             resolved.paint("danger").is_none(),
-            "the danger colours stay Yapfast's"
+            "the danger colours stay Fast Discord's"
         );
         assert_eq!(folder_name("Plum Night!"), "plum-night");
     }

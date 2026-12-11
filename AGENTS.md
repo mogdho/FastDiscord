@@ -1,4 +1,4 @@
-# Yapfast
+# Fast Discord
 
 - On Windows, build, run and test natively with Cargo, with the `fast`
   profile: `cargo build --locked --profile fast`. Use Developer PowerShell
@@ -30,7 +30,7 @@
   from the `fast` ones everyday work replaces.
 - Discord's API, as its own apps use it: https://docs.discord.food. Look up
   an endpoint, payload or gateway event there before adding or changing one,
-  and give the fake the same shape. How Yapfast does each Discord feature,
+  and give the fake the same shape. How Fast Discord does each Discord feature,
   one doc per area: `docs/discord/`; adding a feature, layer by layer:
   `docs/discord/adding-a-feature.md`.
 - Discord service tests on Linux: `scripts/test-fake-discord [FILTER]`. While

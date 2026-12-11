@@ -626,7 +626,7 @@ impl App {
         self.frame_layers(content)
     }
 
-    /// The window's content under the title bar, when Yapfast draws one,
+    /// The window's content under the title bar, when Fast Discord draws one,
     /// where it takes the window's place (`self.window` is its size), and
     /// over it the zoom level's note, the inbox, the bar and the edges that
     /// resize the window. Ctrl and the wheel zoom over all of it.

@@ -26,7 +26,7 @@ use crate::{
     },
 };
 
-/// What the window asks of the desktop, for one start of Yapfast.
+/// What the window asks of the desktop, for one start of Fast Discord.
 pub struct Shell {
     runtime: Arc<BackgroundRuntime>,
     /// The preview offers neither starting at sign-in nor Discord's links.
@@ -34,7 +34,7 @@ pub struct Shell {
     instance: Mutex<crate::instance::Instance>,
     tell: OnceLock<Tell>,
     updates: Arc<Mutex<Updating>>,
-    /// Where pasted pictures are saved, until Yapfast closes.
+    /// Where pasted pictures are saved, until Fast Discord closes.
     pasted: Arc<Mutex<Option<tempfile::TempDir>>>,
 }
 
@@ -429,7 +429,7 @@ fn watch_wayland_drops(window: &dyn yapfast_iced::Window, tell: Tell) {
         return;
     }
     // SAFETY: winit's display stays connected while its event loop runs,
-    // which is as long as Yapfast does.
+    // which is as long as Fast Discord does.
     unsafe {
         crate::drop::wayland::watch(display.display, move |drag| {
             use yapfast_iced::Drag;
@@ -494,7 +494,7 @@ fn install_offer(release: &Release) -> (bool, String) {
             let megabytes = target.asset().size.div_ceil(1_000_000);
             (
                 true,
-                format!("{megabytes} MB. Yapfast restarts when it's done."),
+                format!("{megabytes} MB. Fast Discord restarts when it's done."),
             )
         }
         Err(_) if update::source().manager().is_some() => (false, String::new()),

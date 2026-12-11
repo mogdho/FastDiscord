@@ -781,7 +781,7 @@ impl Marketplace {
                 kit::step(
                     look,
                     Icon::Download,
-                    "Yapfast fetches the theme",
+                    "Fast Discord fetches the theme",
                     "Straight from its repository, at the commit it's at now.",
                 ),
                 kit::step(
@@ -953,7 +953,7 @@ impl Marketplace {
                         Some(Event::ReviewNotify(!review.notify_on)),
                     )
                     .description(
-                        "Its sounds for messages, mentions, calls and the rest, in place of Yapfast's.",
+                        "Its sounds for messages, mentions, calls and the rest, in place of Fast Discord's.",
                     )
                     .view(look),
                 );
@@ -966,7 +966,7 @@ impl Marketplace {
                         Some(Event::ReviewInterface(!review.interface_on)),
                     )
                     .description(
-                        "Only while Yapfast is in front. You can change both later in Settings → Themes.",
+                        "Only while Fast Discord is in front. You can change both later in Settings → Themes.",
                     )
                     .view(look),
                 );
@@ -1080,7 +1080,7 @@ pub(crate) fn revert_trial(themes: &mut Themes, layout: &mut Layout) -> bool {
 
 /// What a theme costs to run, in plain words with a dot (`Light on
 /// resources`, `Moderate: animated, ~23 MB memory`), and Details, which
-/// opens the whole of it sorted under what it is, with what this Yapfast
+/// opens the whole of it sorted under what it is, with what this Fast Discord
 /// leaves out of the theme.
 pub(super) fn cost_line<'a, M: Clone + 'a>(
     look: Look<'_>,
@@ -1170,7 +1170,10 @@ pub(super) fn cost_line<'a, M: Clone + 'a>(
         detail = detail.push(part(label.clone(), value.clone()));
     }
     if !notes.is_empty() {
-        detail = detail.push(part("Left out by this Yapfast".into(), format_notes(notes)));
+        detail = detail.push(part(
+            "Left out by this Fast Discord".into(),
+            format_notes(notes),
+        ));
     }
     let sunken = theme.sunken;
     column![

@@ -56,7 +56,7 @@ pub struct Call {
     /// The large tile over the whole window.
     pub full: bool,
     /// The voice channels whose strip of members under a large tile is
-    /// hidden: kept for each channel while Yapfast runs, through leaving
+    /// hidden: kept for each channel while Fast Discord runs, through leaving
     /// and joining again, as Discord's client keeps it.
     pub members_hidden: HashSet<String>,
     /// How far the stage is scrolled, and the tile the pointer is on, by its
@@ -439,7 +439,7 @@ pub fn call_sync(app: &mut App) {
         }
         app.call.watched = watching;
     }
-    // Yapfast joins calls muted and hearing; these preferences deafen,
+    // Fast Discord joins calls muted and hearing; these preferences deafen,
     // or turn the microphone on, once connected. Deafened, the microphone
     // waits for the undeafening.
     let ready = voice_ready(voice);
@@ -474,7 +474,7 @@ pub fn call_sync(app: &mut App) {
     crate::call::stage::place_videos(app);
 }
 
-/// One of Yapfast's sounds, as loud as Voice's settings say, unless a
+/// One of Fast Discord's sounds, as loud as Voice's settings say, unless a
 /// call is deafened.
 pub(crate) fn play(app: &App, sound: Sound) {
     let voice = &app.client.state().voice;

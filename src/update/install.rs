@@ -11,7 +11,7 @@
 //!   filesystem. The running copy keeps working from the file it has open.
 //! - **Windows' installer** put the program in a folder with its uninstaller
 //!   beside it. The release's installer is downloaded to the temporary folder
-//!   and checked; after Yapfast has quit, a hidden `cmd` runs it silently,
+//!   and checked; after Fast Discord has quit, a hidden `cmd` runs it silently,
 //!   waits, and starts the program again, as a silent Inno Setup run starts
 //!   nothing itself.
 //!
@@ -139,12 +139,12 @@ pub fn target_for(
                 .to_path_buf();
             let folder = current.parent().ok_or("The AppImage has no folder.")?;
             if !writable(folder) {
-                return Err("Yapfast can't write to the AppImage's folder.".into());
+                return Err("Fast Discord can't write to the AppImage's folder.".into());
             }
             Ok(Target::AppImage { asset, current })
         }
         _ => {
-            let folder = program.parent().ok_or("Yapfast has no folder.")?;
+            let folder = program.parent().ok_or("Fast Discord has no folder.")?;
             // The installer left its uninstaller there; a folder without one
             // was unpacked by hand or installed by something else.
             if !folder.join("unins000.exe").is_file() {
@@ -154,7 +154,7 @@ pub fn target_for(
                 );
             }
             if !writable(folder) {
-                return Err("Yapfast can't write to its own folder.".into());
+                return Err("Fast Discord can't write to its own folder.".into());
             }
             Ok(Target::Installer {
                 asset,
@@ -503,7 +503,7 @@ pub fn windows_command(
     ))
 }
 
-/// Runs the installer once Yapfast has quit, then starts the program again.
+/// Runs the installer once Fast Discord has quit, then starts the program again.
 /// The caller returns right after, so the files can be replaced.
 #[cfg(windows)]
 pub fn run_installer(installer: &Path, program: &Path, arguments: &[String]) -> Result<(), String> {

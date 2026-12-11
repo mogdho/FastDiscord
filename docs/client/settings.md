@@ -87,7 +87,7 @@ recording. Each change is kept at once in
   (off, the core's typing commands go nowhere), mentioning those replied
   to and tracking taken out of links.
 - Accessibility (`pages/accessibility.rs`), laid out as Discord's page
-  with the parts Yapfast has: a preview of two messages at the text size,
+  with the parts Fast Discord has: a preview of two messages at the text size,
   then Text Readability's text size in chat, a slider that stops only at
   Discord's sizes (12, 14, 15, 16, 18, 20 and 24 px, labelled under it),
   which the timeline's text and names take, their lines 1.3 times the
@@ -108,19 +108,19 @@ recording. Each change is kept at once in
   animations in Windows" there), read as the window opens and each time
   it takes the focus; turning it off keeps what the desktop said, and
   choosing reduced motion stops it. Last, when GIFs, emoji and stickers
-  play: while Yapfast is focused, always or never (`animate`). Discord's
+  play: while Fast Discord is focused, always or never (`animate`). Discord's
   Visual Density, Color & Contrast, Always underline links, its separate
   GIF, emoji and sticker switches and Minimum notification duration aren't
   there; its Display Name Styles is Appearance's Show name styles.
 - Notifications, Sounds (the set, which plays a sound when chosen, the
   volume, and each sound's own with its play button) and Advanced.
   Advanced holds Discord's two startup switches on Windows and Linux
-  outside the preview: Automatically open Yapfast when your computer starts
-  up, and Start Yapfast minimized (to the tray), off until chosen and greyed
+  outside the preview: Automatically open Fast Discord when your computer starts
+  up, and Start Fast Discord minimized (to the tray), off until chosen and greyed
   out, shown off, while the first is off. Advanced also holds Open Discord
-  links in Yapfast (outside the preview), Close to tray, saying where
+  links in Fast Discord (outside the preview), Close to tray, saying where
   there's no tray, and the renderer's switch: while it differs from the
-  renderer drawing, when it takes effect and Restart Yapfast.
+  renderer drawing, when it takes effect and Restart Fast Discord.
 - Appearance (`appearance.rs`): each theme as a small window in its own
   colours, as many 150 px or wider across as fit; a click shows one and
   keeps it. New theme opens the editor on a copy of the theme shown (Start
@@ -148,14 +148,14 @@ recording. Each change is kept at once in
   The tile below the presets imports an image or selects the saved one.
   Point at a saved custom tile to show Replace. Imports accept PNG, ICO,
   JPEG or WebP files up to 8 MiB and 4096 × 4096 pixels.
-  Yapfast keeps a 256 × 256 PNG copy in its data folder, preserving aspect
+  Fast Discord keeps a 256 × 256 PNG copy in its data folder, preserving aspect
   ratio and adding transparent padding where needed.
   The running window and tray update as soon as a choice is made. On Linux,
   the window icon applies where the desktop uses X11 window icons. Desktops
   that use the application's desktop entry show the launcher icon there.
   The theme's Draw text glow switch turns off the soft edge a theme puts
   round text, which is drawing rather than data: the shadow, the outline
-  and the ink stay. Then the system title bar's switch, where Yapfast can
+  and the ink stay. Then the system title bar's switch, where Fast Discord can
   draw its own, and the profile switches, which the core is told of. The
   last, "Show connections on profile cards" (off by default), is the
   window's alone: the floating card lists the connections the profile
@@ -167,7 +167,7 @@ recording. Each change is kept at once in
   then Unlink in a build with Matrix, hidden channels, reads marked on
   Discord, idle while away, blocked people's messages hidden, and those
   blocked, five more at a time, each with Unblock. Whether someone is
-  using Yapfast (`away.rs`): a key, a click or the
+  using Fast Discord (`away.rs`): a key, a click or the
   wheel counts; once nobody has for 15 s, Discord hears since when, with
   idle while away, and goes AFK and idle on its own clock, and moving
   pictures hold still until someone is back. Input while someone is using

@@ -1,6 +1,6 @@
 # Application core and client UI
 
-Yapfast's Cargo workspace has six packages; five make up the one process. The root `yapfast`
+Fast Discord's Cargo workspace has six packages; five make up the one process. The root `yapfast`
 package is the executable: the command-line entry point and what the desktop
 gives the window (the tray, notifications, links, keybinds, updates).
 [`crates/yapfast-core`](../crates/yapfast-core) holds application behavior and the
@@ -13,7 +13,7 @@ login, the gateway, the HTTP API and voice.
 built from (the theme, controls, forms, dialog frames and its own widgets),
 knowing nothing of the core.
 [`testing/hosts`](../testing/hosts) builds the stand-ins `scripts/ui-session`
-runs beside Yapfast: a tray and a recorder of its test display.
+runs beside Fast Discord: a tray and a recorder of its test display.
 
 ```mermaid
 flowchart LR
@@ -52,7 +52,7 @@ the conversation view, which `video_player.rs` plays in the stream worker.
 `yapfast --stream-worker`, so their memory goes when they stop. `video.rs`
 reads video files, `encode.rs` encodes Go Live and the camera, and
 `decode.rs` decodes a watched stream, each through C in `native/*.c`.
-`audio_io.rs` and `audio_io/` are Yapfast's own sound devices.
+`audio_io.rs` and `audio_io/` are Fast Discord's own sound devices.
 
 `vendor/` holds iced's two renderers and cosmic-text, patched, webrtc-sys,
 matrix-rtc-livekit, davey and tungstenite, plus x264's and FFmpeg's C source; see
@@ -156,9 +156,9 @@ A visible change usually touches each of these steps:
    takes in what changed (the core counts changes to its rooms, servers and
    people lists, and shares messages by `Arc`), and the next view draws it.
 
-Yapfast's own sound outside LiveKit's calls goes through
+Fast Discord's own sound outside LiveKit's calls goes through
 [`audio_io.rs`](../crates/yapfast-core/src/audio_io.rs): Discord voice, the input
-meter, ringing, Yapfast's sounds, a watched stream's or a video's sound, and what
+meter, ringing, Fast Discord's sounds, a watched stream's or a video's sound, and what
 other applications play for Go Live. It opens a microphone or speakers by the
 device id LiveKit lists, `None` being the system's default, and reads or writes
 on the caller's thread in the caller's own buffers. On Linux that's

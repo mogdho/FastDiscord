@@ -24,7 +24,7 @@ pub(super) const SOUND_SETS: [&str; 6] = [
     "Flute",
 ];
 
-/// Each of Yapfast's sounds, in `Sound::ALL`'s order.
+/// Each of Fast Discord's sounds, in `Sound::ALL`'s order.
 pub(super) const SOUND_NAMES: [&str; 12] = [
     "Someone joins the call",
     "Someone leaves the call",
@@ -53,7 +53,7 @@ impl<'a> Page<'a> {
             form::title(theme, "Sounds"),
             form::note(
                 theme,
-                "Yapfast plays these as you and others join and leave a call, as you mute and deafen, as others start and stop streaming, as they start and stop watching your stream or the one you watch, and for messages that notify, except in the conversation in front of you. They play on the speakers chosen for calls.",
+                "Fast Discord plays these as you and others join and leave a call, as you mute and deafen, as others start and stop streaming, as they start and stop watching your stream or the one you watch, and for messages that notify, except in the conversation in front of you. They play on the speakers chosen for calls.",
             ),
             form::group([
                 form::heading(theme, "SOUND SET"),

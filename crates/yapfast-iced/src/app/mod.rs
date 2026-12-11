@@ -186,7 +186,7 @@ pub struct App {
     pub server_dialogs: crate::server_dialogs::Dialogs,
     /// What's chosen in an event's, gift's or authorization's dialog.
     pub link_dialogs: crate::link_dialogs::LinkDialogs,
-    /// Whether Discord heard nobody is using Yapfast.
+    /// Whether Discord heard nobody is using Fast Discord.
     pub away: crate::away::Away,
     pub channel_screen: crate::slot::Slot<crate::channel_settings::Screen>,
     /// The account's popover, and the custom status's dialog's draft.

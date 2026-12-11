@@ -1,4 +1,4 @@
-# Yapfast's Discord-only build, as the releases ship it, for the flake at the
+# Fast Discord's Discord-only build, as the releases ship it, for the flake at the
 # repository's root. `pkgs` carries rust-overlay, for the pinned toolchain.
 # `commit` and `date` name what it's built from, which its build script can't
 # ask Git for in the sandbox, and `release` makes it call itself a stable
@@ -69,7 +69,7 @@ rustPlatform.buildRustPackage {
     # NixOS keeps the GPU driver's in /run/opengl-driver. fc-match finds the
     # system's font for a script or character the UI font lacks; the
     # system's own comes first, and NixOS may have none on its PATH.
-    wrapProgram "$out/bin/yapfast" \
+    wrapProgram "$out/bin/fast-discord" \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath native.runtimeLibraries} \
       --suffix LD_LIBRARY_PATH : /run/opengl-driver/lib \
       --suffix PATH : ${lib.makeBinPath [ pkgs.fontconfig ]}
@@ -78,7 +78,7 @@ rustPlatform.buildRustPackage {
     description = "Native Discord client that stays light on memory";
     homepage = "https://github.com/yapfast/yapfast";
     license = lib.licenses.gpl3Plus;
-    mainProgram = "yapfast";
+    mainProgram = "fast-discord";
     platforms = [ "x86_64-linux" ];
   };
 }

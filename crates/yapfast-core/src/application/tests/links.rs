@@ -1,4 +1,4 @@
-//! Links Yapfast opens itself: invites, events, gifts and authorizations.
+//! Links Fast Discord opens itself: invites, events, gifts and authorizations.
 
 use super::*;
 

@@ -185,7 +185,7 @@ fn fc_match(args: &[&str]) -> Option<String> {
     None
 }
 
-/// `fc-match` without `LD_LIBRARY_PATH`: the libraries Yapfast was started
+/// `fc-match` without `LD_LIBRARY_PATH`: the libraries Fast Discord was started
 /// to find, as from its development shell or the Nix package's wrapper, are
 /// other versions than the system's `fc-match` was built for, and it exits
 /// at once on them ("undefined symbol: FcConfigSetWarningFlags").
@@ -880,7 +880,7 @@ pub enum ThemeFontError {
 impl std::fmt::Display for ThemeFontError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.write_str(match self {
-            Self::NotAFont => "isn't a font Yapfast can draw with",
+            Self::NotAFont => "isn't a font Fast Discord can draw with",
             Self::Unnamed => "has no family name to draw it by",
         })
     }
@@ -912,7 +912,7 @@ fn theme_fonts() -> &'static Mutex<ThemeFonts> {
     THEME_FONTS.get_or_init(Mutex::default)
 }
 
-/// Loads a checked installed-theme font directly into Yapfast's custom
+/// Loads a checked installed-theme font directly into Fast Discord's custom
 /// cosmic-text font system and returns the iced face that selects it.
 ///
 /// The family is read the same way fontdb does: an English typographic family
@@ -1241,7 +1241,7 @@ mod tests {
         }
     }
 
-    /// fontconfig's program runs without the library path Yapfast was
+    /// fontconfig's program runs without the library path Fast Discord was
     /// started with, whose libraries it can't link against.
     #[cfg(not(windows))]
     #[test]

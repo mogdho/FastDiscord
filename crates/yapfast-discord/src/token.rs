@@ -1,9 +1,9 @@
-//! The Discord logins live in the OS credential store, next to Yapfast's Matrix
+//! The Discord logins live in the OS credential store, next to Fast Discord's Matrix
 //! session, and never in Matrix. So does the key [`crate::cache`] encrypts
 //! its files with.
 //!
 //! As in Discord's own apps, several accounts are linked on one device, and
-//! one of them is the active account, which Yapfast connects.
+//! one of them is the active account, which Fast Discord connects.
 //! Each account is one credential, `discord-account-<id>`: its login, and the
 //! little the account switcher shows of it before it connects (its username,
 //! name, and its avatar's address) and how it was linked ([`Origin`]), which
@@ -45,21 +45,21 @@ const ORIGIN: &str = "discord-token-origin";
 /// The key of the files [`crate::cache`] keeps, in hex.
 const CACHE_KEY: &str = "discord-cache-key";
 
-/// How a login came to Yapfast, which decides whether logging it out ends its
+/// How a login came to Fast Discord, which decides whether logging it out ends its
 /// session on Discord.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Origin {
-    /// Yapfast's own login, by QR code: a session of its own.
+    /// Fast Discord's own login, by QR code: a session of its own.
     Qr,
     /// A token the person pasted: the session of the app or browser it was
     /// copied from.
     Pasted,
-    /// Linked before Yapfast kept how, or by the developer probe.
+    /// Linked before Fast Discord kept how, or by the developer probe.
     Unknown,
 }
 
 impl Origin {
-    /// Whether logging out ends the session on Discord: only for Yapfast's
+    /// Whether logging out ends the session on Discord: only for Fast Discord's
     /// own login. Ending a pasted token's session signs out the app it came
     /// from, so an unknown one is left as a pasted one is.
     pub fn ends_session(self) -> bool {
@@ -121,7 +121,7 @@ fn named(account: &str) -> Result<Entry> {
 }
 
 /// Where the credentials are kept: the OS credential store, or, with the test
-/// server, memory, so what a run links lasts while Yapfast runs.
+/// server, memory, so what a run links lasts while Fast Discord runs.
 trait Vault {
     fn read(&self, name: &str) -> Result<Option<String>>;
     fn write(&self, name: &str, value: &str) -> Result<()>;
@@ -182,7 +182,7 @@ impl Vault for Memory {
     }
 }
 
-/// With the test server, the links last while Yapfast runs. It starts with
+/// With the test server, the links last while Fast Discord runs. It starts with
 /// [`crate::client::TEST_TOKEN`] linked, not saying how, as a login an earlier
 /// version linked, unless `YAPFAST_DISCORD_TEST_UNLINKED` is set, which
 /// shows linking against the fake. With
@@ -278,7 +278,7 @@ impl Index {
 #[derive(Default, Serialize, Deserialize)]
 struct Saved {
     token: String,
-    /// [`Origin::name`]; empty, or missing, when Yapfast can't tell.
+    /// [`Origin::name`]; empty, or missing, when Fast Discord can't tell.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     linked: String,
     #[serde(default)]
@@ -556,7 +556,7 @@ pub fn load() -> Result<String> {
 }
 
 /// How the active account was linked: [`Origin::Unknown`] when none is, or
-/// Yapfast can't tell.
+/// Fast Discord can't tell.
 pub fn origin() -> Origin {
     with_vault(|vault| match read_index(vault)?.active() {
         Some(id) => origin_in_vault(vault, id),
@@ -896,7 +896,7 @@ mod tests {
 
     #[test]
     fn a_login_without_a_marker_of_its_own_is_unknown() {
-        // Linked before Yapfast kept how.
+        // Linked before Fast Discord kept how.
         assert_eq!(origin_in(None, "abc.def.ghi"), Origin::Unknown);
         // A marker left beside another login.
         let other = marker(Origin::Qr, "old.login.here");
@@ -960,7 +960,7 @@ mod tests {
         };
         assert_eq!(moved(marker(Origin::Qr, &token)), Origin::Qr);
         assert_eq!(moved(marker(Origin::Pasted, &token)), Origin::Pasted);
-        // Linked before Yapfast kept how: as a pasted one, its session stays.
+        // Linked before Fast Discord kept how: as a pasted one, its session stays.
         assert_eq!(moved(None), Origin::Unknown);
         // A marker for another login doesn't count.
         assert_eq!(moved(marker(Origin::Qr, "another.login")), Origin::Unknown);

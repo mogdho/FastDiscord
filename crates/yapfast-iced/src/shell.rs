@@ -1,5 +1,5 @@
 //! The window, which closing to the tray drops and opening makes again, and
-//! what keeps Yapfast running meanwhile: the tray icon, notifications, a
+//! what keeps Fast Discord running meanwhile: the tray icon, notifications, a
 //! later start handing over its link, and zooming the window. The desktop's
 //! own parts are the root crate's (`desktop.rs`); this decides when each is
 //! used.
@@ -32,7 +32,7 @@ const ZOOM_NOTE: Duration = Duration::from_millis(1200);
 /// go of the window's last pieces as its event loop goes on.
 const RELEASE_AFTER: Duration = Duration::from_millis(500);
 
-/// How this start of Yapfast opens.
+/// How this start of Fast Discord opens.
 pub struct Start {
     /// To the tray, with a saved session, as starting at sign-in does.
     pub background: bool,
@@ -224,7 +224,7 @@ impl App {
                 }
                 if focused {
                     // The desktop's reduced motion may have changed while
-                    // Yapfast was in the background.
+                    // Fast Discord was in the background.
                     let motion = if self.layout.sync_reduced_motion {
                         read_system_motion()
                     } else {
@@ -237,7 +237,7 @@ impl App {
             }
             Event::Focused(..) => Task::none(),
             Event::Closed(id) => {
-                // Closed by the desktop rather than by Yapfast.
+                // Closed by the desktop rather than by Fast Discord.
                 if self.shell.window == Some(id) {
                     self.shell.window = None;
                     return self.forget_window(crate::app::Keep::default());
@@ -491,12 +491,12 @@ impl App {
                 Task::batch([open, closed, self.sync()])
             }
             Heard::Launched { token, link } => {
-                tracing::info!("Yapfast started again; showing the window");
+                tracing::info!("Fast Discord started again; showing the window");
                 if let Some(link) = link {
                     if yapfast_core::discord::discord_route(&link).is_some() {
                         self.shell.pending_link = Some(link);
                     } else {
-                        tracing::warn!("a later start handed Yapfast a link it can't open");
+                        tracing::warn!("a later start handed Fast Discord a link it can't open");
                     }
                 }
                 self.shell.token = token;
@@ -531,8 +531,8 @@ impl App {
         opened.map(|id| Message::Shell(Event::Opened(id)))
     }
 
-    /// The window as Yapfast makes it: its size (the test display's, or the
-    /// one it had), its frame unless Yapfast draws its own title bar, and
+    /// The window as Fast Discord makes it: its size (the test display's, or the
+    /// one it had), its frame unless Fast Discord draws its own title bar, and
     /// its icon and app ID, by which the desktop finds its entry. With a
     /// place kept it's made hidden, and shown once it's there
     /// (`App::opened`).
@@ -670,7 +670,7 @@ impl App {
         }
     }
 
-    /// The window's close button: Yapfast goes on in the tray, or without a
+    /// The window's close button: Fast Discord goes on in the tray, or without a
     /// tray to show it, or with the setting off, quits.
     pub fn close_requested(&mut self) -> Task<Message> {
         let to_tray = self.layout.prefs.close_to_tray.unwrap_or(true)
@@ -772,7 +772,7 @@ impl App {
         self.quit()
     }
 
-    /// Ends Yapfast: the icon goes first, rather than when the desktop next
+    /// Ends Fast Discord: the icon goes first, rather than when the desktop next
     /// looks at it.
     pub fn quit(&mut self) -> Task<Message> {
         self.shell.tray = None;
@@ -841,7 +841,7 @@ impl App {
     }
 
     /// A new message the core says to tell of: it sounds unless it's in the
-    /// conversation in front (a call rings instead); while Yapfast isn't in
+    /// conversation in front (a call rings instead); while Fast Discord isn't in
     /// front, the taskbar flashes and a notification shows, as the settings
     /// allow.
     fn alert(&self, alert: Alert) -> Task<Message> {
@@ -916,7 +916,7 @@ impl App {
         }
     }
 
-    /// Each window's view: Yapfast has one.
+    /// Each window's view: Fast Discord has one.
     pub fn view_of(&self, id: window::Id) -> iced::Element<'_, Message> {
         if self.shell.window == Some(id) {
             self.view()
@@ -936,9 +936,9 @@ impl App {
             .map(|room| room.mentions)
             .sum();
         match waiting {
-            0 => "Yapfast".to_owned(),
-            1..=99 => format!("({waiting}) Yapfast"),
-            _ => "(99+) Yapfast".to_owned(),
+            0 => "Fast Discord".to_owned(),
+            1..=99 => format!("({waiting}) Fast Discord"),
+            _ => "(99+) Fast Discord".to_owned(),
         }
     }
 

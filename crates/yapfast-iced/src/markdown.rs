@@ -63,7 +63,7 @@ fn pilled(link: &str) -> bool {
 }
 
 /// What a search's found words are marked with in its results. The
-/// client's colour is in a stylesheet Yapfast hasn't read, so this is a
+/// client's colour is in a stylesheet Fast Discord hasn't read, so this is a
 /// warm marker of its own.
 pub const SEARCH_HIGHLIGHT: Color = Color::from_rgba(0.98, 0.66, 0.1, 0.32);
 

@@ -33,7 +33,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> impl Iterator<Item = Element<'a, Me
     .flatten()
 }
 
-/// That the GPU failed to start, so Yapfast draws on the CPU, until
+/// That the GPU failed to start, so Fast Discord draws on the CPU, until
 /// dismissed.
 pub fn gpu_banner<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     ctx.gpu_notice.then(|| {

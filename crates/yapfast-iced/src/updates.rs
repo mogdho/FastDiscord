@@ -18,7 +18,7 @@ use crate::{
     settings::Section,
 };
 
-/// How long between looks while Yapfast runs. GitHub allows an address 60
+/// How long between looks while Fast Discord runs. GitHub allows an address 60
 /// requests an hour without an account.
 pub const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
@@ -101,7 +101,7 @@ fn announce_update(app: &mut App, offered: Option<desktop::Offered>) {
         notifier.show(
             yapfast_core::chat::Alert {
                 room: ABOUT.into(),
-                title: format!("Yapfast {} is available", offered.tag),
+                title: format!("Fast Discord {} is available", offered.tag),
                 body: "Click to see what's new.".into(),
                 picture: None,
                 call: false,
